@@ -1011,14 +1011,14 @@ isOneToOne: false
                   ]
                 },"workspaces": {
                   Row: {
-                    "allow_self_review": boolean,"archived_at": string | null,"category": string | null,"color": string,"created_at": string,"created_by": string,"deadline": string | null,"description": string | null,"icon": string,"id": string,"institution": string | null,"name": string,"objectives": string | null,"owner_id": string,"start_date": string | null,"supervisor_name": string | null,"tags": (string)[],"type": Database["public"]['Enums']["workspace_type"],"updated_at": string,"visibility": string
+                    "allow_self_review": boolean,"archived_at": string | null,"category": string | null,"color": string,"created_at": string,"created_by": string | null,"deadline": string | null,"description": string | null,"icon": string,"id": string,"institution": string | null,"name": string,"objectives": string | null,"owner_id": string,"start_date": string | null,"supervisor_name": string | null,"tags": (string)[],"type": Database["public"]['Enums']["workspace_type"],"updated_at": string,"visibility": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "allow_self_review"?: boolean,"archived_at"?: string | null,"category"?: string | null,"color"?: string,"created_at"?: string,"created_by"?: string,"deadline"?: string | null,"description"?: string | null,"icon"?: string,"id"?: string,"institution"?: string | null,"name": string,"objectives"?: string | null,"owner_id": string,"start_date"?: string | null,"supervisor_name"?: string | null,"tags"?: (string)[],"type"?: Database["public"]['Enums']["workspace_type"],"updated_at"?: string,"visibility"?: string
+                    "allow_self_review"?: boolean,"archived_at"?: string | null,"category"?: string | null,"color"?: string,"created_at"?: string,"created_by"?: string | null,"deadline"?: string | null,"description"?: string | null,"icon"?: string,"id"?: string,"institution"?: string | null,"name": string,"objectives"?: string | null,"owner_id": string,"start_date"?: string | null,"supervisor_name"?: string | null,"tags"?: (string)[],"type"?: Database["public"]['Enums']["workspace_type"],"updated_at"?: string,"visibility"?: string
                   }
                   Update: {
-                    "allow_self_review"?: boolean,"archived_at"?: string | null,"category"?: string | null,"color"?: string,"created_at"?: string,"created_by"?: string,"deadline"?: string | null,"description"?: string | null,"icon"?: string,"id"?: string,"institution"?: string | null,"name"?: string,"objectives"?: string | null,"owner_id"?: string,"start_date"?: string | null,"supervisor_name"?: string | null,"tags"?: (string)[],"type"?: Database["public"]['Enums']["workspace_type"],"updated_at"?: string,"visibility"?: string
+                    "allow_self_review"?: boolean,"archived_at"?: string | null,"category"?: string | null,"color"?: string,"created_at"?: string,"created_by"?: string | null,"deadline"?: string | null,"description"?: string | null,"icon"?: string,"id"?: string,"institution"?: string | null,"name"?: string,"objectives"?: string | null,"owner_id"?: string,"start_date"?: string | null,"supervisor_name"?: string | null,"tags"?: (string)[],"type"?: Database["public"]['Enums']["workspace_type"],"updated_at"?: string,"visibility"?: string
                   }
                   Relationships: [
                     {

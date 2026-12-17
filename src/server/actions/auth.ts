@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { z } from "zod";
+import { createClient as createPlainClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
 import { siteUrl } from "@/lib/utils";
@@ -129,4 +130,39 @@ export async function signOutAction() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/");
+}
+
+/**
+ * Change the password of a signed-in user. The current password is checked with a
+ * throwaway client that keeps no session, so the user's own cookies are untouched.
+ */
+export async function changePasswordAction(_: AuthState, form: FormData): Promise<AuthState> {
+  const parsed = z
+    .object({ current: z.string().min(1, "Enter your current password"), password, confirm: z.string() })
+    .refine((v) => v.password === v.confirm, { message: "Passwords don't match", path: ["confirm"] })
+    .refine((v) => v.password !== v.current, { message: "Pick a password you haven't used here", path: ["password"] })
+    .safeParse({ current: form.get("current"), password: form.get("password"), confirm: form.get("confirm") });
+  if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user?.email) return { error: "Sign in again to change your password." };
+
+  const checker = createPlainClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const { error: wrong } = await checker.auth.signInWithPassword({ email: data.user.email, password: parsed.data.current });
+  if (wrong) return { fieldErrors: { current: ["That isn't your current password"] } };
+  await checker.auth.signOut({ scope: "local" });
+
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) return { error: error.message };
+  return { message: "Password updated." };
+}
+
+export async function signOutOtherSessionsAction(): Promise<AuthState> {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signOut({ scope: "others" });
+  if (error) return { error: "We couldn't sign out your other sessions. Try again." };
+  return { message: "Signed out everywhere else." };
 }

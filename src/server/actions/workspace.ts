@@ -62,6 +62,9 @@ export async function createWorkspace(input: z.input<typeof workspaceSchema>): P
 export async function updateWorkspace(id: string, input: z.input<typeof workspaceUpdateSchema>): Promise<ActionResult> {
   const p = parse(workspaceUpdateSchema, input);
   if (!p.success) return p.result;
+  if (p.data.start_date && p.data.deadline && p.data.deadline < p.data.start_date) {
+    return fail("The deadline can't be before the start date.", { deadline: ["Pick a date on or after the start date"] });
+  }
   const { supabase } = await authed();
   const { error } = await supabase.from("workspaces").update(p.data).eq("id", id);
   if (error) return dbFail(error);
@@ -167,16 +170,18 @@ export async function updateResearchQuestion(id: string, workspaceId: string, qu
   const p = parse(z.string().trim().min(3, "Questions need at least 3 characters").max(500), question);
   if (!p.success) return p.result;
   const { supabase } = await authed();
-  const { error } = await supabase.from("research_questions").update({ question: p.data }).eq("id", id);
+  const { data, error } = await supabase.from("research_questions").update({ question: p.data }).eq("id", id).eq("workspace_id", workspaceId).select("id");
   if (error) return dbFail(error);
+  if (!data?.length) return fail("You don't have permission to edit research questions here.");
   revalidatePath(`/w/${workspaceId}`, "layout");
   return ok(null);
 }
 
 export async function deleteResearchQuestion(id: string, workspaceId: string): Promise<ActionResult> {
   const { supabase } = await authed();
-  const { error } = await supabase.from("research_questions").delete().eq("id", id);
+  const { data, error } = await supabase.from("research_questions").delete().eq("id", id).eq("workspace_id", workspaceId).select("id");
   if (error) return dbFail(error);
+  if (!data?.length) return fail("Only team leaders, the owner, or the person who added a question can remove it.");
   revalidatePath(`/w/${workspaceId}`, "layout");
   return ok(null);
 }

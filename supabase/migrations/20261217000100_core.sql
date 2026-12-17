@@ -110,7 +110,8 @@ create table public.workspaces (
   visibility text not null default 'private' check (visibility in ('private')),
   allow_self_review boolean not null default false,
   owner_id uuid not null references public.profiles (id) on delete restrict,
-  created_by uuid not null default auth.uid() references public.profiles (id) on delete restrict,
+  -- Nullable so the creator can delete their account after handing the workspace over.
+  created_by uuid default auth.uid() references public.profiles (id) on delete set null,
   archived_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -230,6 +231,10 @@ begin
   end if;
   if new.archived_at is distinct from old.archived_at and not app.has_role(old.id, array['owner']::public.workspace_role[]) then
     raise exception 'Only the owner can archive or restore a workspace' using errcode = '42501';
+  end if;
+  -- Self-review lets people verify their own evidence, so only the owner decides it.
+  if new.allow_self_review is distinct from old.allow_self_review and not app.has_role(old.id, array['owner']::public.workspace_role[]) then
+    raise exception 'Only the owner can change the self-review policy' using errcode = '42501';
   end if;
   return new;
 end $$;
