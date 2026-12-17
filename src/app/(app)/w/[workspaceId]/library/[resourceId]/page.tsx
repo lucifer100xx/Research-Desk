@@ -267,7 +267,7 @@ export default async function ResourcePage({ params, searchParams }: { params: P
                           <Lightbulb className="size-4 text-primary" />
                           <p className="font-medium text-heading">{f.title}</p>
                           <FindingStatusBadge status={f.status} />
-                          <Badge tone={CONFIDENCE[f.confidence].tone}>{CONFIDENCE[f.confidence].label} confidence</Badge>
+                          <Badge tone={CONFIDENCE[f.confidence].tone}>{CONFIDENCE[f.confidence].label}</Badge>
                           {f.kind === "contradicting" ? <Badge tone="danger">Contradicts</Badge> : null}
                         </div>
                         {f.quote ? <p className="mt-2 border-l-2 border-peach pl-3 text-[13.5px] italic text-ink/85">“{f.quote}”{f.page_ref ? <span className="not-italic text-muted"> (p. {f.page_ref})</span> : null}</p> : null}

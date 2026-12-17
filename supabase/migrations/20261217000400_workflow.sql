@@ -402,6 +402,35 @@ end $$;
 create trigger resources_verified_edit after update on public.resources for each row execute function app.on_verified_edit();
 create trigger findings_verified_edit after update on public.findings for each row execute function app.on_verified_edit();
 
+-- Evidence is part of a finding: changing its sources after verification reopens review.
+create or replace function app.on_source_change()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare
+  v_finding uuid := coalesce(new.finding_id, old.finding_id);
+  v_ws uuid;
+begin
+  select workspace_id into v_ws from public.findings where id = v_finding and status = 'verified';
+  if v_ws is not null then
+    perform set_config('app.review_rpc', 'on', true);
+    update public.findings set status = 'submitted', verified_at = null where id = v_finding;
+    perform set_config('app.review_rpc', 'off', true);
+    insert into public.reviews (workspace_id, target_type, target_id, actor_id, action, from_status, to_status, comment)
+    values (v_ws, 'finding', v_finding, auth.uid(), 'requested', 'verified', 'submitted',
+            'Evidence changed after verification, so it needs another review.');
+  end if;
+  return coalesce(new, old);
+end $$;
+create trigger finding_sources_changed after insert or delete on public.finding_sources
+  for each row execute function app.on_source_change();
+
+-- Note sources must be notes the person adding them can see, in the same workspace.
+drop policy "fs: insert" on public.finding_sources;
+create policy "fs: insert" on public.finding_sources for insert to authenticated with check (
+  app.can_edit(workspace_id)
+  and exists (select 1 from public.findings f where f.id = finding_id and f.workspace_id = finding_sources.workspace_id)
+  and (resource_id is null or exists (select 1 from public.resources r where r.id = resource_id and r.workspace_id = finding_sources.workspace_id))
+  and (note_id is null or exists (select 1 from public.notes n where n.id = note_id and n.workspace_id = finding_sources.workspace_id)));
+
 create or replace function app.notify_reviewers(p_ws uuid, p_title text, p_body text, p_link text, p_key text)
 returns void language plpgsql security definer set search_path = '' as $$
 declare
@@ -437,6 +466,9 @@ begin
       from public.findings where id = p_id;
     if v_from not in ('draft', 'changes_requested', 'rejected') then
       raise exception 'This finding is already submitted or verified' using errcode = '22023';
+    end if;
+    if not exists (select 1 from public.finding_sources where finding_id = p_id) then
+      raise exception 'Add at least one source before sending a finding for review' using errcode = '22023';
     end if;
     v_to := 'submitted';
   elsif p_type = 'literature_review' then
@@ -545,6 +577,9 @@ begin
     v_to := case p_action
       when 'started' then 'in_review' when 'approved' then 'verified'
       when 'changes_requested' then 'changes_requested' when 'rejected' then 'rejected' else v_from end;
+    if p_action = 'approved' and not exists (select 1 from public.finding_sources where finding_id = p_id) then
+      raise exception 'A finding needs at least one source before it can be verified' using errcode = '22023';
+    end if;
     update public.findings
        set status = v_to::public.finding_status,
            reviewer_id = case when p_action in ('approved', 'rejected', 'changes_requested', 'started') then auth.uid() else reviewer_id end,

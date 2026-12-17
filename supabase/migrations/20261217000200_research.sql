@@ -466,6 +466,7 @@ create policy "fs: insert" on public.finding_sources for insert to authenticated
   app.can_edit(workspace_id)
   and exists (select 1 from public.findings f where f.id = finding_id and f.workspace_id = finding_sources.workspace_id)
   and (resource_id is null or exists (select 1 from public.resources r where r.id = resource_id and r.workspace_id = finding_sources.workspace_id)));
+-- Note sources are checked in the work migration, once the notes table exists.
 create policy "fs: delete" on public.finding_sources for delete to authenticated using (app.can_edit(workspace_id));
 
 create policy "reviews: read" on public.reviews for select to authenticated using (app.is_member(workspace_id));
