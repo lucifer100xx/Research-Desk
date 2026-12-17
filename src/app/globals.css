@@ -7,6 +7,7 @@
   --bg: #fbf9f5;
   --sidebar: #f5f0e8;
   --card: #fffcf8;
+  --chart-1: #b56a46; /* validated: chroma, lightness band, 3:1 on card */
   --card-muted: #f8f3ec;
   --primary: #ae7458;
   --primary-hover: #965c43;
@@ -36,6 +37,7 @@
   --bg: #1b1714;
   --sidebar: #211c18;
   --card: #26201c;
+  --chart-1: #d08a62;
   --card-muted: #2c2521;
   --primary: #c98d6f;
   --primary-hover: #d9a084;

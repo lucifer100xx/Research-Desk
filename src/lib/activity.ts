@@ -19,13 +19,13 @@ const VERB: Record<string, string> = {
   "task.created": "created a task",
   "task.completed": "completed",
   "task.moved": "moved",
-  "literature.reviewed": "reviewed the paper",
+  "literature.reviewed": "started reviewing",
   "literature.screened": "screened",
   "comment.created": "commented on",
   "feedback.created": "left feedback on",
   "member.joined": "joined the workspace",
   "member.left": "left the workspace",
-  "member.role_changed": "changed role",
+  "member.role_changed": "changed the role of",
   "gap.created": "noted a research gap",
   "review.approved": "verified",
   "review.changes_requested": "requested changes on",
@@ -52,9 +52,9 @@ export function activityHref(workspaceId: string, a: ActivityRow): string | null
     case "finding": return `${base}/findings/${a.entity_id}`;
     case "note": return `${base}/notes/${a.entity_id}`;
     case "task": return `${base}/tasks?task=${a.entity_id}`;
-    case "literature_review": return `${base}/literature?review=${a.entity_id}`;
+    case "literature_review": return `${base}/literature/${a.entity_id}`;
     case "member": return `${base}/team/${a.entity_id}`;
-    case "research_gap": return `${base}/literature?tab=gaps`;
+    case "research_gap": return `${base}/literature?view=gaps`;
     default: return null;
   }
 }
