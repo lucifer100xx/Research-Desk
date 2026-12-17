@@ -5,18 +5,11 @@ import Papa from "papaparse";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { describe, formatStat, jsonToTable, type Table } from "@/lib/data-stats";
+import { dataKindFor, type DataKind } from "@/lib/data-kind";
 
-export type DataKind = "csv" | "tsv" | "json" | "xlsx" | "text";
+export { dataKindFor, type DataKind };
 
-export function dataKindFor(name: string, mime?: string | null): DataKind | null {
-  const ext = name.toLowerCase().split(".").pop() ?? "";
-  if (ext === "csv" || mime === "text/csv") return "csv";
-  if (ext === "tsv") return "tsv";
-  if (ext === "json" || mime === "application/json") return "json";
-  if (ext === "xlsx") return "xlsx";
-  if (["txt", "md"].includes(ext) || mime?.startsWith("text/")) return "text";
-  return null;
-}
+
 
 const MAX_ROWS = 200;
 

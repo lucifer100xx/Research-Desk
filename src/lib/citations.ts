@@ -61,7 +61,8 @@ export function toCsl(r: CitableResource) {
   const authors = Array.isArray(r.authors) ? (r.authors as Author[]) : [];
   return {
     id: r.id,
-    type: CSL_TYPE[r.type] ?? "document",
+    // A paper with a journal is cited as a journal article ("Journal, 12(3)") rather than "In Journal".
+    type: (r.type === "paper" || r.type === "pdf") && r.journal ? "article-journal" : (CSL_TYPE[r.type] ?? "document"),
     title: r.title,
     ...(authors.length ? { author: authors.map((a) => (a.literal ? { literal: a.literal } : { given: a.given, family: a.family })) } : {}),
     ...(r.year ? { issued: { "date-parts": [[r.year]] } } : {}),
@@ -167,4 +168,13 @@ export function parseReferences(text: string) {
         abstract: d.abstract ?? null,
       };
     });
+}
+
+/** Alphabetical by first author's family name (or title when there is no author), then year. */
+export function sortForBibliography<T extends CitableResource>(resources: T[]): T[] {
+  const key = (r: T) => {
+    const a = Array.isArray(r.authors) ? (r.authors as Author[])[0] : undefined;
+    return (a?.family || a?.literal || r.title).toLocaleLowerCase();
+  };
+  return [...resources].sort((x, y) => key(x).localeCompare(key(y)) || (x.year ?? 0) - (y.year ?? 0) || x.title.localeCompare(y.title));
 }
