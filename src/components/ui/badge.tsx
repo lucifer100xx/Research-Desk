@@ -45,3 +45,13 @@ export function Pill({
     />
   );
 }
+
+/** Static rounded label, e.g. a resource type or a tag. Not interactive on its own. */
+export function Chip({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) {
+  return (
+    <span
+      className={cn("inline-flex h-7 items-center gap-1 rounded-full border border-line bg-card px-3 text-[12.5px] font-medium text-ink", className)}
+      {...props}
+    />
+  );
+}

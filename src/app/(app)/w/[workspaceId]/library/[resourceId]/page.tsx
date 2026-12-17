@@ -10,7 +10,7 @@ import { formatAuthors, isSafeHttpUrl, type Author } from "@/lib/normalize";
 import { RESOURCE_TYPES, SCREENING, CONFIDENCE } from "@/lib/constants";
 import { displayName, formatDate, timeAgo } from "@/lib/utils";
 import { Card, CardBody } from "@/components/ui/card";
-import { Badge, Pill } from "@/components/ui/badge";
+import { Badge, Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { FindingStatusBadge, ReviewStatusBadge } from "@/components/ui/status";
@@ -141,7 +141,7 @@ export default async function ResourcePage({ params, searchParams }: { params: P
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <Pill>{typeLabel}</Pill>
+            <Chip>{typeLabel}</Chip>
             <ReviewStatusBadge status={status} />
             {r.is_pinned ? <Badge tone="primary">Pinned</Badge> : null}
           </div>
@@ -430,7 +430,7 @@ export default async function ResourcePage({ params, searchParams }: { params: P
                   {tagRows.map((t) =>
                     t.tag ? (
                       <Link key={t.tag.id} href={`${base}/library?tag=${t.tag.id}`}>
-                        <Pill className="hover:border-primary/40">#{t.tag.name}</Pill>
+                        <Chip className="hover:border-primary/40">#{t.tag.name}</Chip>
                       </Link>
                     ) : null,
                   )}

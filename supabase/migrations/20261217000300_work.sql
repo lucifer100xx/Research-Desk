@@ -129,14 +129,12 @@ begin
     new.approved_at := null;
   end if;
   if new.status = 'completed' and (tg_op = 'INSERT' or old.status <> 'completed') then
-    if new.requires_approval and not app.can_review(new.workspace_id) then
+    -- Approval goes through public.submit_review (which sets app.review_rpc and
+    -- returned early above), so the reviewer and the self-review rule are recorded.
+    if new.requires_approval then
       raise exception 'This task needs reviewer approval before it is completed' using errcode = '42501';
     end if;
     new.completed_at := now();
-    if new.requires_approval then
-      new.approved_by := auth.uid();
-      new.approved_at := now();
-    end if;
   elsif new.status <> 'completed' then
     new.completed_at := null;
     if tg_op = 'UPDATE' and old.status = 'completed' then
