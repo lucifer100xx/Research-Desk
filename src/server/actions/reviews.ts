@@ -11,7 +11,7 @@ function revalidateTarget(workspaceId: string, type: Target, id: string) {
   const base = `/w/${workspaceId}`;
   if (type === "resource") revalidatePath(`${base}/library`, "layout");
   if (type === "finding") revalidatePath(`${base}/findings`, "layout");
-  if (type === "literature_review") revalidatePath(`${base}/literature`);
+  if (type === "literature_review") revalidatePath(`${base}/literature`, "layout");
   if (type === "task") revalidatePath(`${base}/tasks`);
   revalidatePath(base);
   void id;

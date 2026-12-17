@@ -192,7 +192,7 @@ returns text language sql immutable as $$
     when 'finding' then '/findings/' || p_id
     when 'task' then '/tasks?task=' || p_id
     when 'note' then '/notes/' || p_id
-    when 'literature_review' then '/literature?review=' || p_id
+    when 'literature_review' then '/literature/' || p_id
     else '' end;
 $$;
 
@@ -347,6 +347,10 @@ begin
       new.contributor_id := auth.uid();
       new.reviewer_id := null;
       new.verified_at := null;
+    elsif tg_table_name = 'literature_reviews' then
+      new.reviewer_id := auth.uid();
+      new.approved_by := null;
+      new.approved_at := null;
     end if;
     return new;
   end if;
@@ -374,6 +378,18 @@ begin
       or new.contradictory_evidence is distinct from old.contradictory_evidence) then
       new.status := 'submitted';
       new.verified_at := null;
+    end if;
+  elsif tg_table_name = 'literature_reviews' then
+    if new.approved_by is distinct from old.approved_by or new.approved_at is distinct from old.approved_at then
+      raise exception 'Approval goes through the review workflow' using errcode = '42501';
+    end if;
+    new.reviewer_id := old.reviewer_id;
+    -- An approved entry that is edited is no longer the thing that was approved.
+    if old.approved_at is not null
+       and (to_jsonb(new) - array['updated_at', 'approved_by', 'approved_at'])
+           is distinct from (to_jsonb(old) - array['updated_at', 'approved_by', 'approved_at']) then
+      new.approved_by := null;
+      new.approved_at := null;
     end if;
   end if;
   return new;

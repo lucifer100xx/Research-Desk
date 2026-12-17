@@ -334,6 +334,7 @@ create trigger comments_guard before insert or update on public.comments
 -- Guard: contributor identity and review status cannot be edited directly.
 -- Status changes go through request_review / submit_review.
 -- ---------------------------------------------------------------------------
+-- Redefined with the full verification rules in the workflow migration.
 create or replace function app.guard_review_columns()
 returns trigger language plpgsql as $$
 begin
@@ -370,6 +371,8 @@ end $$;
 create trigger resources_guard before insert or update on public.resources
   for each row execute function app.guard_review_columns();
 create trigger findings_guard before insert or update on public.findings
+  for each row execute function app.guard_review_columns();
+create trigger literature_reviews_guard before insert or update on public.literature_reviews
   for each row execute function app.guard_review_columns();
 
 -- ---------------------------------------------------------------------------
