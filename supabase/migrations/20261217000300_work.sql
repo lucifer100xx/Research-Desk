@@ -196,14 +196,22 @@ create or replace function app.on_note_update()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   new.author_id := old.author_id;
+  -- Teammates can edit a shared note, but only its author decides who can see it.
+  if new.visibility is distinct from old.visibility and old.author_id is distinct from auth.uid() then
+    raise exception 'Only the author can change who sees this note' using errcode = '42501';
+  end if;
   if new.content is distinct from old.content or new.title is distinct from old.title then
     new.version := old.version + 1;
     new.last_edited_by := auth.uid();
     new.updated_at := now();
-    if not exists (
-      select 1 from public.note_versions v
-      where v.note_id = old.id and v.created_at > now() - interval '5 minutes'
-    ) then
+    -- Snapshot when forced (restores), when someone else picks up the note,
+    -- or when the last snapshot is more than five minutes old.
+    if current_setting('app.force_note_snapshot', true) = 'on'
+      or old.last_edited_by is distinct from auth.uid()
+      or not exists (
+        select 1 from public.note_versions v
+        where v.note_id = old.id and v.created_at > now() - interval '5 minutes'
+      ) then
       insert into public.note_versions (workspace_id, note_id, version, title, content, content_text, edited_by)
       values (old.workspace_id, old.id, old.version, old.title, old.content, old.content_text, old.last_edited_by);
     end if;
@@ -212,6 +220,29 @@ begin
 end $$;
 create trigger notes_on_update before update on public.notes
   for each row execute function app.on_note_update();
+
+-- Restores always keep the text being replaced, whatever the snapshot throttle says.
+create or replace function public.restore_note_version(p_version uuid)
+returns int language plpgsql security invoker set search_path = '' as $$
+declare
+  v record;
+  v_new int;
+begin
+  select note_id, title, content, content_text into v from public.note_versions where id = p_version;
+  if not found then
+    raise exception 'Version not found' using errcode = 'P0002';
+  end if;
+  perform set_config('app.force_note_snapshot', 'on', true);
+  update public.notes set title = v.title, content = v.content, content_text = v.content_text
+   where id = v.note_id and deleted_at is null
+  returning version into v_new;
+  perform set_config('app.force_note_snapshot', 'off', true);
+  if v_new is null then
+    raise exception 'You cannot edit this note' using errcode = '42501';
+  end if;
+  return v_new;
+end $$;
+grant execute on function public.restore_note_version(uuid) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Discussions

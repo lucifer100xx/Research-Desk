@@ -1079,6 +1079,9 @@ isOneToOne: false
 "respond_to_invitation":
 { Args: { "p_accept": boolean,"p_id": string }; Returns: string
                            },
+"restore_note_version":
+{ Args: { "p_version": string }; Returns: number
+                           },
 "search_workspace":
 { Args: { "p_contributor"?: string,"p_limit"?: number,"p_query": string,"p_types"?: (string)[],"p_workspace": string }; Returns: {
               "actor_id": string,"created_at": string,"id": string,"kind": string,"parent_id": string,"rank": number,"snippet": string,"title": string
