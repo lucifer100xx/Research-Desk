@@ -24,6 +24,9 @@ export async function GET(request: NextRequest) {
     p_contributor: isUuid(contributor) ? contributor : undefined,
     p_limit: 30,
   });
-  if (error) return NextResponse.json({ results: [] }, { status: 200 });
+  if (error) {
+    console.error("[search]", error.code, error.message);
+    return NextResponse.json({ results: [], error: "Search failed" }, { status: 500 });
+  }
   return NextResponse.json({ results: data ?? [] }, { headers: { "Cache-Control": "private, no-store" } });
 }

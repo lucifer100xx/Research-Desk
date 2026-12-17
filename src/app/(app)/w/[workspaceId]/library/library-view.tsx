@@ -257,7 +257,7 @@ export function LibraryView(props: Props) {
           </tbody>
         </table>
       </div>
-      <div className="grid gap-3 md:hidden">{items.map((r) => <div key={r.id}>{cardItem(r)}</div>)}</div>
+      <div className="grid grid-cols-1 gap-3 md:hidden">{items.map((r) => <div key={r.id} className="min-w-0">{cardItem(r)}</div>)}</div>
     </>
   );
 
@@ -322,7 +322,7 @@ export function LibraryView(props: Props) {
               <Checkbox checked={allSelected} onCheckedChange={(c) => setSelected(c ? new Set(rows.map((r) => r.id)) : new Set())} /> Select all on this page
             </label>
           ) : null}
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{rows.map((r) => <div key={r.id}>{cardItem(r)}</div>)}</div>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{rows.map((r) => <div key={r.id} className="min-w-0">{cardItem(r)}</div>)}</div>
         </>
       ) : (
         <div className="space-y-6">

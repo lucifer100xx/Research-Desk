@@ -13,7 +13,7 @@ import { createClient } from "@/lib/supabase/client";
 import { RESOURCE_TYPES, type ResourceType } from "@/lib/constants";
 import { authorsToInput, normalizeDoi, parseAuthors } from "@/lib/normalize";
 import { cn, formatBytes } from "@/lib/utils";
-import { createResource, registerFiles, updateResource, type Duplicate, type ResourceInput } from "@/server/actions/resources";
+import { checkDuplicates, createResource, registerFiles, updateResource, type Duplicate, type ResourceInput } from "@/server/actions/resources";
 import type { ImportedMetadata } from "@/lib/metadata";
 
 type Mode = "doi" | "url" | "file" | "manual";
@@ -67,6 +67,7 @@ export function ResourceForm({
   const [lookup, setLookup] = useState({ doi: "", loading: false, error: "" });
   const [files, setFiles] = useState<{ file: File; hash: string | null }[]>([]);
   const [duplicates, setDuplicates] = useState<Duplicate[] | null>(null);
+  const [fileDupes, setFileDupes] = useState<Duplicate[]>([]);
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [progress, setProgress] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -141,6 +142,12 @@ export function ResourceForm({
     const ok = picked.filter((f) => f.size <= MAX_FILE);
     const hashed = await Promise.all(ok.map(async (file) => ({ file, hash: await sha256(file).catch(() => null) })));
     setFiles((f) => [...f, ...hashed]);
+    const hashes = hashed.flatMap((h) => (h.hash ? [h.hash] : []));
+    if (hashes.length && !editing) {
+      checkDuplicates({ workspace_id: workspaceId, hashes })
+        .then((d) => setFileDupes(d.filter((x) => x.reason === "file")))
+        .catch(() => undefined);
+    }
     if (!v.title && ok[0]) {
       setV((cur) => ({ ...cur, title: ok[0].name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " "), type: guessType(ok[0]) }));
     }
@@ -327,6 +334,21 @@ export function ResourceForm({
                 </li>
               ))}
             </ul>
+          ) : null}
+          {fileDupes.length ? (
+            <p role="status" className="mt-3 flex gap-2 rounded-lg bg-peach-soft px-3 py-2 text-[13px] text-peach-ink">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+              <span>
+                The same file is already in this workspace:{" "}
+                {fileDupes.map((d, i) => (
+                  <span key={d.id}>
+                    {i ? ", " : ""}
+                    <Link href={`/w/${workspaceId}/library/${d.id}`} target="_blank" className="font-medium underline">{d.title}</Link>
+                  </span>
+                ))}
+                . You can still add it if it belongs here twice.
+              </span>
+            </p>
           ) : null}
         </Card>
       ) : null}

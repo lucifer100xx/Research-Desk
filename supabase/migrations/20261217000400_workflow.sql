@@ -382,14 +382,20 @@ end $$;
 create or replace function app.on_verified_edit()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  if tg_table_name = 'resources' and old.review_status = 'verified' and new.review_status = 'pending_review' then
-    insert into public.reviews (workspace_id, target_type, target_id, actor_id, action, from_status, to_status, comment)
-    values (new.workspace_id, 'resource', new.id, auth.uid(), 'requested', 'verified', 'pending_review',
-            'Edited after verification, so it needs another review.');
-  elsif tg_table_name = 'findings' and old.status = 'verified' and new.status = 'submitted' then
-    insert into public.reviews (workspace_id, target_type, target_id, actor_id, action, from_status, to_status, comment)
-    values (new.workspace_id, 'finding', new.id, auth.uid(), 'requested', 'verified', 'submitted',
-            'Edited after verification, so it needs another review.');
+  -- Nested on purpose: plpgsql resolves every field in an expression, so a column that
+  -- exists on only one of the tables must never share a condition with tg_table_name.
+  if tg_table_name = 'resources' then
+    if old.review_status = 'verified' and new.review_status = 'pending_review' then
+      insert into public.reviews (workspace_id, target_type, target_id, actor_id, action, from_status, to_status, comment)
+      values (new.workspace_id, 'resource', new.id, auth.uid(), 'requested', 'verified', 'pending_review',
+              'Edited after verification, so it needs another review.');
+    end if;
+  elsif tg_table_name = 'findings' then
+    if old.status = 'verified' and new.status = 'submitted' then
+      insert into public.reviews (workspace_id, target_type, target_id, actor_id, action, from_status, to_status, comment)
+      values (new.workspace_id, 'finding', new.id, auth.uid(), 'requested', 'verified', 'submitted',
+              'Edited after verification, so it needs another review.');
+    end if;
   end if;
   return new;
 end $$;
