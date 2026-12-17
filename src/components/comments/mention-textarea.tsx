@@ -22,6 +22,7 @@ export const MentionTextarea = React.forwardRef<
   const ref = React.useRef<HTMLTextAreaElement | null>(null);
   const [query, setQuery] = React.useState<{ start: number; text: string } | null>(null);
   const [active, setActive] = React.useState(0);
+  const pendingCaret = React.useRef<number | null>(null);
 
   const matches = React.useMemo(() => {
     if (!query) return [];
@@ -46,14 +47,22 @@ export const MentionTextarea = React.forwardRef<
     const safe = p.name.replace(/[\[\]]/g, "");
     const token = `@[${safe}](${p.id}) `;
     const next = value.slice(0, query.start) + token + value.slice(caret);
+    pendingCaret.current = query.start + token.length;
     onValueChange(next);
     setQuery(null);
-    requestAnimationFrame(() => {
-      el.focus();
-      const pos = query.start + token.length;
-      el.setSelectionRange(pos, pos);
-    });
   };
+
+  // Place the caret right after the inserted mention as soon as React commits the
+  // new value, so keystrokes typed immediately afterwards land after it too.
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    const pos = pendingCaret.current;
+    if (el && pos != null && el.value.length >= pos) {
+      pendingCaret.current = null;
+      el.focus();
+      el.setSelectionRange(pos, pos);
+    }
+  }, [value]);
 
   return (
     <div className="relative">

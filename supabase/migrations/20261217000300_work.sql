@@ -296,7 +296,15 @@ begin
   if tg_op = 'UPDATE' then
     new.author_id := old.author_id;
     new.created_at := old.created_at;
-    if new.body is distinct from old.body then
+    if old.deleted_at is not null then
+      raise exception 'This message was deleted' using errcode = '22023';
+    end if;
+    if new.deleted_at is not null then
+      -- Deleting clears the content; the row stays so replies keep their thread.
+      new.body := '(deleted)';
+      new.mentions := '{}';
+      new.resource_id := null;
+    elsif new.body is distinct from old.body then
       if old.author_id is distinct from auth.uid() then
         raise exception 'Only the author can edit a message' using errcode = '42501';
       end if;

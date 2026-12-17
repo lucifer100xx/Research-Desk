@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Bell, CheckCheck } from "lucide-react";
 import { Popover } from "radix-ui";
 import { createClient } from "@/lib/supabase/client";
+import { subscribeAuthed } from "@/lib/supabase/realtime";
 import { cn, timeAgo } from "@/lib/utils";
 
 type Notification = { id: string; title: string; body: string | null; link: string | null; read_at: string | null; created_at: string };
@@ -27,17 +28,12 @@ export function NotificationBell({ userId, initialUnread, label }: { userId: str
   }, []);
 
   useEffect(() => {
-    const supabase = createClient();
-    const channel = supabase
-      .channel(`notifications:${userId}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => {
+    return subscribeAuthed(`notifications:${userId}`, (ch) =>
+      ch.on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, () => {
         setUnread((n) => n + 1);
         setItems(null);
-      })
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
+      }),
+    );
   }, [userId]);
 
   useEffect(() => {
