@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ResearchDesk design tokens. Light values come straight from the design reference. */
+:root {
+  --bg: #fbf9f5;
+  --sidebar: #f5f0e8;
+  --card: #fffcf8;
+  --card-muted: #f8f3ec;
+  --primary: #ae7458;
+  --primary-hover: #965c43;
+  --primary-soft: #f3e4d9;
+  --heading: #593e31;
+  --text: #3d342e;
+  --muted: #8c7b70;
+  --border: #e5dcd0;
+  --border-strong: #d6c8b8;
+  --sage: #a1aa8e;
+  --sage-soft: #e8ebdd;
+  --sage-ink: #5d6849;
+  --peach: #ead7c7;
+  --peach-soft: #f6eadf;
+  --peach-ink: #9a5e3d;
+  --lavender: #dddce5;
+  --lavender-soft: #ebeaf1;
+  --lavender-ink: #5a5775;
+  --danger: #a24b3b;
+  --danger-soft: #f4e0da;
+  --ring: #ae745880;
+  --shadow: 0 1px 2px rgb(89 62 49 / 0.05), 0 2px 8px rgb(89 62 49 / 0.04);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #1b1714;
+  --sidebar: #211c18;
+  --card: #26201c;
+  --card-muted: #2c2521;
+  --primary: #c98d6f;
+  --primary-hover: #d9a084;
+  --primary-soft: #3d2c23;
+  --heading: #f1e3d6;
+  --text: #e3d7cc;
+  --muted: #a89587;
+  --border: #3a312b;
+  --border-strong: #4a3f37;
+  --sage: #8f9a7a;
+  --sage-soft: #2f3327;
+  --sage-ink: #c1cba8;
+  --peach: #4d3a2f;
+  --peach-soft: #3a2b22;
+  --peach-ink: #e7b896;
+  --lavender: #3d3c48;
+  --lavender-soft: #2f2e38;
+  --lavender-ink: #c6c3dc;
+  --danger: #e08a78;
+  --danger-soft: #3d2420;
+  --ring: #c98d6f80;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-sidebar: var(--sidebar);
+  --color-card: var(--card);
+  --color-card-muted: var(--card-muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-heading: var(--heading);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-sage-ink: var(--sage-ink);
+  --color-peach: var(--peach);
+  --color-peach-soft: var(--peach-soft);
+  --color-peach-ink: var(--peach-ink);
+  --color-lavender: var(--lavender);
+  --color-lavender-soft: var(--lavender-soft);
+  --color-lavender-ink: var(--lavender-ink);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-serif: var(--font-lora), "Noto Serif Bengali", Georgia, serif;
+  --font-sans: var(--font-inter), var(--font-bengali), system-ui, sans-serif;
+  --shadow-soft: var(--shadow);
+  --radius-card: 0.75rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    color: var(--heading);
+    letter-spacing: -0.01em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--peach);
+  }
+  [lang="bn"] body,
+  :lang(bn) {
+    font-family: var(--font-bengali), var(--font-inter), sans-serif;
+  }
+}
+
+@layer components {
+  .wordmark {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    color: var(--heading);
+    letter-spacing: -0.02em;
+  }
+  .wordmark::after {
+    content: ".";
+    color: var(--primary);
+  }
+  .eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  mark.hit {
+    background: var(--peach);
+    color: inherit;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+}
+
+/* Rich text (Tiptap) */
+.prose-rd {
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--text);
+}
+.prose-rd > * + * { margin-top: 0.75em; }
+.prose-rd h1 { font-size: 1.75rem; font-weight: 600; margin-top: 1.2em; }
+.prose-rd h2 { font-size: 1.35rem; font-weight: 600; margin-top: 1.1em; }
+.prose-rd h3 { font-size: 1.12rem; font-weight: 600; margin-top: 1em; }
+.prose-rd ul { list-style: disc; padding-left: 1.4em; }
+.prose-rd ol { list-style: decimal; padding-left: 1.4em; }
+.prose-rd blockquote { border-left: 3px solid var(--peach); padding-left: 1em; color: var(--muted); font-style: italic; }
+.prose-rd code { background: var(--card-muted); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; font-size: 0.9em; }
+.prose-rd pre { background: var(--card-muted); border: 1px solid var(--border); border-radius: 8px; padding: 0.8em 1em; overflow-x: auto; }
+.prose-rd pre code { border: 0; background: none; padding: 0; }
+.prose-rd a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.prose-rd hr { border: 0; border-top: 1px solid var(--border); margin: 1.5em 0; }
+.prose-rd table { border-collapse: collapse; width: 100%; font-size: 0.92em; }
+.prose-rd th, .prose-rd td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+.prose-rd th { background: var(--card-muted); font-weight: 600; }
+.prose-rd img { border-radius: 8px; max-width: 100%; }
+.prose-rd ul[data-type="taskList"] { list-style: none; padding-left: 0.2em; }
+.prose-rd ul[data-type="taskList"] li { display: flex; gap: 0.5em; align-items: flex-start; }
+.prose-rd ul[data-type="taskList"] li > label { margin-top: 0.3em; }
+.prose-rd p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+.prose-rd .math-inline { font-family: "Cambria Math", "STIX Two Math", serif; background: var(--lavender-soft); padding: 0 4px; border-radius: 4px; }
+.ProseMirror { outline: none; min-height: 50vh; }
+
+/* PDF viewer text layer */
+.pdf-page { position: relative; margin: 0 auto 16px; box-shadow: var(--shadow); background: white; }
+.pdf-page canvas { display: block; }
+.pdf-text-layer { position: absolute; inset: 0; overflow: hidden; line-height: 1; opacity: 1; }
+.pdf-text-layer span, .pdf-text-layer br { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+.pdf-text-layer ::selection { background: rgb(174 116 88 / 0.35); }
+.pdf-highlight { position: absolute; mix-blend-mode: multiply; border-radius: 2px; pointer-events: auto; cursor: pointer; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; color: black; font-size: 11pt; }
+  .print-page { box-shadow: none !important; border: 0 !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
