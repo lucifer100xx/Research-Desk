@@ -43,8 +43,10 @@ export async function GET(_request: NextRequest, ctx: { params: Promise<{ worksp
       if (error) return new NextResponse(`Backup failed while reading ${table}`, { status: 500 });
       rows.push(...(page ?? []).map((r) => {
         // Search vectors are derived data and only add bulk.
-        const { search: _search, ...rest } = r as Record<string, unknown>;
+        // Drop derived columns: the search index, and the live-editing state (the JSON content holds the text).
+        const { search: _search, ydoc: _ydoc, ...rest } = r as Record<string, unknown>;
         void _search;
+        void _ydoc;
         return rest;
       }));
       if (!page || page.length < 1000) break;

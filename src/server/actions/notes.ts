@@ -49,17 +49,28 @@ export async function createNote(input: {
 }
 
 export type SaveResult =
-  | { status: "saved"; version: number; savedAt: string }
-  | { status: "conflict"; version: number; title: string; content: unknown; editedBy: string | null; updatedAt: string };
+  | { status: "saved"; version: number; savedAt: string; epoch: number }
+  | {
+      status: "conflict";
+      version: number;
+      title: string;
+      content: unknown;
+      editedBy: string | null;
+      updatedAt: string;
+      /** The shared-document state saved with that version, for merging. Null after a restore. */
+      ydoc: string | null;
+      epoch: number;
+    };
 
 /**
- * Saves only if nobody else saved since `baseVersion`. On a clash the caller gets
- * the newer copy and decides: take theirs, or save again with `force`.
+ * Saves only if nobody else saved since `baseVersion`. On a clash the caller gets the
+ * newer copy. With live co-editing it merges the returned `ydoc` and saves again;
+ * without it (or after a restore) the person decides: take theirs, or save again with `force`.
  */
 export async function saveNote(
   workspaceId: string,
   id: string,
-  input: { title: string; content: unknown; text: string },
+  input: { title: string; content: unknown; text: string; ydoc?: string | null },
   baseVersion: number,
   force = false,
 ): Promise<ActionResult<SaveResult>> {
@@ -68,6 +79,7 @@ export async function saveNote(
       title: z.string().trim().min(1, "Give the note a title").max(200),
       content: z.object({ type: z.literal("doc") }).passthrough(),
       text: z.string().max(400_000),
+      ydoc: z.string().max(4_000_000, "This note is too long to save. Split it into smaller notes.").regex(/^[A-Za-z0-9+/=]*$/).nullish(),
       baseVersion: z.number().int().positive(),
     }),
     { ...input, baseVersion },
@@ -77,21 +89,34 @@ export async function saveNote(
   const { supabase } = await authed();
   let q = supabase
     .from("notes")
-    .update({ title: p.data.title, content: p.data.content as never, content_text: p.data.text })
+    .update({ title: p.data.title, content: p.data.content as never, content_text: p.data.text, ...(p.data.ydoc ? { ydoc: p.data.ydoc } : {}) })
     .eq("id", id)
     .eq("workspace_id", workspaceId)
     .is("deleted_at", null);
   if (!force) q = q.eq("version", baseVersion);
-  const { data, error } = await q.select("version, updated_at").maybeSingle();
+  const { data, error } = await q.select("version, updated_at, collab_epoch").maybeSingle();
   if (error) return dbFail(error);
   // No revalidation here: autosave fires constantly and a re-render would fight the editor.
   if (data) {
-    return ok({ status: "saved", version: data.version, savedAt: data.updated_at });
+    return ok({ status: "saved", version: data.version, savedAt: data.updated_at, epoch: data.collab_epoch });
   }
-  const { data: current } = await supabase.from("notes").select("version, title, content, last_edited_by, updated_at, deleted_at").eq("id", id).maybeSingle();
+  const { data: current } = await supabase
+    .from("notes")
+    .select("version, title, content, last_edited_by, updated_at, deleted_at, ydoc, collab_epoch")
+    .eq("id", id)
+    .maybeSingle();
   if (!current) return fail("This note no longer exists or you lost access to it.");
   if (current.deleted_at) return fail("This note was moved to the trash.");
-  return ok({ status: "conflict", version: current.version, title: current.title, content: current.content, editedBy: current.last_edited_by, updatedAt: current.updated_at });
+  return ok({
+    status: "conflict",
+    version: current.version,
+    title: current.title,
+    content: current.content,
+    editedBy: current.last_edited_by,
+    updatedAt: current.updated_at,
+    ydoc: current.ydoc,
+    epoch: current.collab_epoch,
+  });
 }
 
 export async function updateNoteMeta(

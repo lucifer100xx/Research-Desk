@@ -55,14 +55,18 @@ export default async function NotePage({ params }: { params: Promise<Params> }) 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="min-w-0 space-y-10">
           <NoteEditor
-            key={n.id}
+            // A restore starts a new shared document, so remount on a new epoch.
+            key={`${n.id}:${n.collab_epoch}`}
             workspaceId={workspaceId}
             noteId={n.id}
             initialTitle={n.title}
             initialContent={n.content}
             initialVersion={n.version}
+            initialYdoc={n.ydoc}
+            epoch={n.collab_epoch}
             editable={editable}
             people={names}
+            me={{ id: user.id, name: names[user.id] ?? "You" }}
           />
           {n.visibility === "shared" ? (
             <section>

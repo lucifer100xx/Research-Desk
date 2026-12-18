@@ -461,14 +461,14 @@ isOneToOne: false
                   ]
                 },"notes": {
                   Row: {
-                    "author_id": string | null,"content": NonNullable<Json>,"content_text": string,"created_at": string,"deleted_at": string | null,"folder_id": string | null,"id": string,"is_pinned": boolean,"last_edited_by": string | null,"resource_id": string | null,"search": unknown,"title": string,"updated_at": string,"version": number,"visibility": string,"workspace_id": string
+                    "author_id": string | null,"collab_epoch": number,"content": NonNullable<Json>,"content_text": string,"created_at": string,"deleted_at": string | null,"folder_id": string | null,"id": string,"is_pinned": boolean,"last_edited_by": string | null,"resource_id": string | null,"search": unknown,"title": string,"updated_at": string,"version": number,"visibility": string,"workspace_id": string,"ydoc": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id"?: string | null,"content"?: NonNullable<Json>,"content_text"?: string,"created_at"?: string,"deleted_at"?: string | null,"folder_id"?: string | null,"id"?: string,"is_pinned"?: boolean,"last_edited_by"?: string | null,"resource_id"?: string | null,"search"?: never,"title"?: string,"updated_at"?: string,"version"?: number,"visibility"?: string,"workspace_id": string
+                    "author_id"?: string | null,"collab_epoch"?: number,"content"?: NonNullable<Json>,"content_text"?: string,"created_at"?: string,"deleted_at"?: string | null,"folder_id"?: string | null,"id"?: string,"is_pinned"?: boolean,"last_edited_by"?: string | null,"resource_id"?: string | null,"search"?: never,"title"?: string,"updated_at"?: string,"version"?: number,"visibility"?: string,"workspace_id": string,"ydoc"?: string | null
                   }
                   Update: {
-                    "author_id"?: string | null,"content"?: NonNullable<Json>,"content_text"?: string,"created_at"?: string,"deleted_at"?: string | null,"folder_id"?: string | null,"id"?: string,"is_pinned"?: boolean,"last_edited_by"?: string | null,"resource_id"?: string | null,"search"?: never,"title"?: string,"updated_at"?: string,"version"?: number,"visibility"?: string,"workspace_id"?: string
+                    "author_id"?: string | null,"collab_epoch"?: number,"content"?: NonNullable<Json>,"content_text"?: string,"created_at"?: string,"deleted_at"?: string | null,"folder_id"?: string | null,"id"?: string,"is_pinned"?: boolean,"last_edited_by"?: string | null,"resource_id"?: string | null,"search"?: never,"title"?: string,"updated_at"?: string,"version"?: number,"visibility"?: string,"workspace_id"?: string,"ydoc"?: string | null
                   }
                   Relationships: [
                     {
