@@ -24,6 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         fallbackWorkspaceId={fallback}
         unread={count ?? 0}
         isSupervisor={workspaces.some((w) => w.role === "supervisor")}
+        isReviewer={workspaces.some((w) => w.role === "supervisor" || w.role === "owner" || w.role === "team_leader")}
       />
       <CommandPalette fallbackWorkspaceId={fallback} />
       {children}

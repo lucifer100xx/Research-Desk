@@ -19,12 +19,14 @@ export function TopNav({
   fallbackWorkspaceId,
   unread,
   isSupervisor,
+  isReviewer,
 }: {
   t: Dictionary;
   profile: { id: string; full_name: string; email: string | null };
   fallbackWorkspaceId: string | null;
   unread: number;
   isSupervisor: boolean;
+  isReviewer: boolean;
 }) {
   const params = useParams<{ workspaceId?: string }>();
   const pathname = usePathname();
@@ -95,9 +97,9 @@ export function TopNav({
               <DropdownItem asChild>
                 <Link href="/invitations"><Mail /> Invitations</Link>
               </DropdownItem>
-              {isSupervisor ? (
+              {isReviewer ? (
                 <DropdownItem asChild>
-                  <Link href="/supervisor"><Eye /> {t.supervisorPanel}</Link>
+                  <Link href="/supervisor"><Eye /> {isSupervisor ? t.supervisorPanel : "Review queue"}</Link>
                 </DropdownItem>
               ) : null}
               {wid ? (
