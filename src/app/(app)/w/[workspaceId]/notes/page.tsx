@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookOpen, Lock, NotebookPen, Pin, Plus, Search } from "lucide-react";
-import { getWorkspaceContext, isUuid } from "@/server/session";
+import { getWorkspaceContext, isUuid, getDict } from "@/server/session";
 import { getFolders, getPeopleMap } from "@/server/queries";
 import { canParticipate } from "@/lib/permissions";
 import { displayName, timeAgo, cn } from "@/lib/utils";
@@ -22,6 +22,7 @@ const SCOPES = [
 
 export default async function NotesPage({ params, searchParams }: { params: Promise<{ workspaceId: string }>; searchParams: Promise<{ scope?: string; folder?: string; q?: string }> }) {
   const { workspaceId } = await params;
+  const t = await getDict();
   const sp = await searchParams;
   const { supabase, user, role, workspace } = await getWorkspaceContext(workspaceId);
   const scope = SCOPES.some((s) => s.value === sp.scope) ? sp.scope! : "all";
@@ -54,8 +55,8 @@ export default async function NotesPage({ params, searchParams }: { params: Prom
   return (
     <div>
       <PageHeader
-        title="Research Notes"
-        description="Working notes, summaries and drafts. Private notes stay private until you share them."
+        title={t.pages.notes.title}
+        description={t.pages.notes.description}
         actions={writable ? <Button asChild><Link href={`${base}/notes/new${isUuid(sp.folder) ? `?folder=${sp.folder}` : ""}`}><Plus /> New note</Link></Button> : null}
       />
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">

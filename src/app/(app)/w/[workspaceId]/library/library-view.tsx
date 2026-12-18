@@ -20,9 +20,11 @@ import {
   Dropdown, DropdownContent, DropdownItem, DropdownSeparator, DropdownSub, DropdownSubContent, DropdownSubTrigger, DropdownTrigger,
 } from "@/components/ui/dropdown";
 import { EmptyShelf } from "@/components/illustrations";
-import { RESOURCE_TYPE_LABEL, type ResourceType, type ReviewStatus } from "@/lib/constants";
+import { type ResourceType, type ReviewStatus } from "@/lib/constants";
 import { formatAuthors } from "@/lib/normalize";
 import { cn, formatShortDate } from "@/lib/utils";
+import { useI18n } from "@/components/i18n-provider";
+import { fmt, num, plural } from "@/lib/i18n";
 import {
   bulkAddTags, createFolder, deleteResourcesForever, moveToFolder, restoreResources, setArchived, toggleBookmark, togglePin, trashResources,
 } from "@/server/actions/resources";
@@ -69,6 +71,8 @@ type Props = {
 export function LibraryView(props: Props) {
   const { workspaceId, rows, total, page, pageSize, view, scope, people, folders, canEdit, canManage, filtered } = props;
   const router = useRouter();
+  const { t: dict, locale } = useI18n();
+  const t = dict.libraryPage;
   const { set } = useQueryState();
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [pending, start] = useTransition();
@@ -97,14 +101,14 @@ export function LibraryView(props: Props) {
     if (view === "members") {
       const g = new Map<string, LibraryRow[]>();
       rows.forEach((r) => g.set(r.contributor_id ?? "none", [...(g.get(r.contributor_id ?? "none") ?? []), r]));
-      return [...g.entries()].map(([k, items]) => ({ key: k, label: k === "none" ? "Former members" : people[k] ?? "Member", items }));
+      return [...g.entries()].map(([k, items]) => ({ key: k, label: k === "none" ? t.formerMembers : people[k] ?? t.member, items }));
     }
     if (view === "folders") {
       const g = new Map<string, LibraryRow[]>();
       rows.forEach((r) => g.set(r.folder_id ?? "none", [...(g.get(r.folder_id ?? "none") ?? []), r]));
       const names = new Map(folders.map((f) => [f.id, f.name]));
       return [...g.entries()]
-        .map(([k, items]) => ({ key: k, label: k === "none" ? "Not in a folder" : names.get(k) ?? "Folder", items }))
+        .map(([k, items]) => ({ key: k, label: k === "none" ? t.noFolder : names.get(k) ?? t.folder, items }))
         .sort((a, b) => (a.key === "none" ? 1 : b.key === "none" ? -1 : a.label.localeCompare(b.label)));
     }
     return [];
@@ -114,9 +118,9 @@ export function LibraryView(props: Props) {
     return (
       <EmptyState
         icon={<EmptyShelf className="w-24" />}
-        title={filtered ? "Nothing matches these filters" : "Your library is empty"}
-        description={filtered ? "Try a different search or clear a filter." : "Add a paper, link, dataset or file. Note why it matters, and your team will see who collected it."}
-        action={!filtered && canEdit ? <Button asChild><Link href={`${base}/library/new`}>Add your first resource</Link></Button> : null}
+        title={filtered ? t.emptyFiltered : t.empty}
+        description={filtered ? t.emptyFilteredHint : t.emptyHint}
+        action={!filtered && canEdit ? <Button asChild><Link href={`${base}/library/new`}>{t.addFirst}</Link></Button> : null}
       />
     );
   }
@@ -178,8 +182,8 @@ export function LibraryView(props: Props) {
 
   const contributorCell = (r: LibraryRow) => (
     <span className="flex items-center gap-1.5 text-[13px] text-ink/85">
-      <Avatar id={r.contributor_id} name={r.contributor_id ? people[r.contributor_id] : "Former member"} size={22} />
-      <span className="truncate">{r.contributor_id ? (people[r.contributor_id] ?? "Former member").split(" ")[0] : "Former member"}</span>
+      <Avatar id={r.contributor_id} name={r.contributor_id ? people[r.contributor_id] : dict.common.formerMember} size={22} />
+      <span className="truncate">{r.contributor_id ? (people[r.contributor_id] ?? dict.common.formerMember).split(" ")[0] : dict.common.formerMember}</span>
     </span>
   );
 
@@ -189,7 +193,7 @@ export function LibraryView(props: Props) {
         {canEdit ? <Checkbox className="mt-1" checked={selected.has(r.id)} onCheckedChange={() => toggle(r.id)} aria-label={`Select ${r.title}`} /> : null}
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-            <Badge tone="peach">{RESOURCE_TYPE_LABEL[r.type]}</Badge>
+            <Badge tone="peach">{dict.resourceType[r.type]}</Badge>
             <ReviewStatusBadge status={r.review_status} />
             {r.files ? <span className="flex items-center gap-0.5 text-[11.5px] text-muted"><Paperclip className="size-3" />{r.files}</span> : null}
           </div>
@@ -201,7 +205,7 @@ export function LibraryView(props: Props) {
           ) : null}
           <div className="mt-3 flex items-center justify-between">
             {contributorCell(r)}
-            <span className="text-[12px] text-muted">{formatShortDate(r.created_at)}</span>
+            <span className="text-[12px] text-muted">{formatShortDate(r.created_at, locale)}</span>
           </div>
         </div>
         {rowMenu(r)}
@@ -220,15 +224,15 @@ export function LibraryView(props: Props) {
                   <Checkbox
                     checked={items.every((r) => selected.has(r.id)) && items.length > 0}
                     onCheckedChange={(c) => setSelected((s) => { const n = new Set(s); items.forEach((r) => (c ? n.add(r.id) : n.delete(r.id))); return n; })}
-                    aria-label="Select all"
+                    aria-label={t.selectAll}
                   />
                 </th>
               ) : null}
-              <th className="py-2.5 pl-4 font-medium">Title</th>
-              <th className="py-2.5 font-medium">Type</th>
-              <th className="py-2.5 font-medium">Added by</th>
-              <th className="py-2.5 font-medium">Status</th>
-              <th className="py-2.5 font-medium">Date</th>
+              <th className="py-2.5 pl-4 font-medium">{t.colTitle}</th>
+              <th className="py-2.5 font-medium">{t.colType}</th>
+              <th className="py-2.5 font-medium">{t.colAddedBy}</th>
+              <th className="py-2.5 font-medium">{t.colStatus}</th>
+              <th className="py-2.5 font-medium">{t.colDate}</th>
               <th className="w-10" />
             </tr>
           </thead>
@@ -245,12 +249,12 @@ export function LibraryView(props: Props) {
                   ) : null}
                 </td>
                 <td className="py-3 pr-3 align-top">
-                  <Badge tone="peach">{RESOURCE_TYPE_LABEL[r.type]}</Badge>
+                  <Badge tone="peach">{dict.resourceType[r.type]}</Badge>
                   {r.files ? <span className="ml-1.5 inline-flex items-center gap-0.5 text-[11.5px] text-muted"><Paperclip className="size-3" />{r.files}</span> : null}
                 </td>
                 <td className="py-3 pr-3 align-top">{contributorCell(r)}</td>
                 <td className="py-3 pr-3 align-top"><ReviewStatusBadge status={r.review_status} /></td>
-                <td className="whitespace-nowrap py-3 pr-3 align-top text-[12.5px] text-muted">{formatShortDate(r.created_at)}</td>
+                <td className="whitespace-nowrap py-3 pr-3 align-top text-[12.5px] text-muted">{formatShortDate(r.created_at, locale)}</td>
                 <td className="py-3 pr-3 align-top">{rowMenu(r)}</td>
               </tr>
             ))}
@@ -268,10 +272,10 @@ export function LibraryView(props: Props) {
     <div className="space-y-4">
       {selected.size > 0 ? (
         <div className="sticky top-16 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-primary/40 bg-primary-soft px-3 py-2 shadow-soft">
-          <span className="mr-2 text-[13px] font-medium text-heading">{selected.size} selected</span>
+          <span className="mr-2 text-[13px] font-medium text-heading">{fmt(t.selected, { n: selected.size }, locale)}</span>
           {!inTrash ? (
             <>
-              <Button size="sm" variant="secondary" onClick={() => setTagDialog(true)} disabled={pending}><Tag /> Add tags</Button>
+              <Button size="sm" variant="secondary" onClick={() => setTagDialog(true)} disabled={pending}><Tag /> {t.addTags}</Button>
               <Dropdown>
                 <DropdownTrigger asChild><Button size="sm" variant="secondary" disabled={pending}><FolderInput /> Move</Button></DropdownTrigger>
                 <DropdownContent align="start">
@@ -309,7 +313,7 @@ export function LibraryView(props: Props) {
               ) : null}
             </>
           )}
-          <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setSelected(new Set())}>Clear</Button>
+          <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setSelected(new Set())}>{t.clear}</Button>
         </div>
       ) : null}
 
@@ -332,14 +336,14 @@ export function LibraryView(props: Props) {
                 {view === "members" ? <Avatar id={g.key} name={g.label} size={24} /> : <Folder className="size-4 text-primary" />}
                 {g.label} <span className="text-[13px] font-normal text-muted">({g.items.length})</span>
                 {view === "members" && g.key !== "none" ? (
-                  <Link href={`${base}/team/${g.key}`} className="ml-1 text-[12.5px] font-normal text-primary hover:underline">Contributions</Link>
+                  <Link href={`${base}/team/${g.key}`} className="ml-1 text-[12.5px] font-normal text-primary hover:underline">{t.contributions}</Link>
                 ) : null}
               </h2>
               {table(g.items)}
             </section>
           ))}
           {view === "folders" && canEdit ? (
-            <Button variant="secondary" size="sm" onClick={() => setFolderDialog(true)}><FolderPlus /> New folder</Button>
+            <Button variant="secondary" size="sm" onClick={() => setFolderDialog(true)}><FolderPlus /> {t.newFolder}</Button>
           ) : null}
         </div>
       )}
@@ -347,15 +351,15 @@ export function LibraryView(props: Props) {
       {pages > 1 ? (
         <nav className="flex items-center justify-between pt-2 text-[13px] text-muted" aria-label="Pagination">
           <span>
-            {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of {total}
+            {fmt(t.range, { from: (page - 1) * pageSize + 1, to: Math.min(page * pageSize, total), total }, locale)}
           </span>
           <div className="flex gap-2">
-            <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => set({ page: String(page - 1) }, false)}><ChevronLeft /> Previous</Button>
-            <Button variant="secondary" size="sm" disabled={page >= pages} onClick={() => set({ page: String(page + 1) }, false)}>Next <ChevronRight /></Button>
+            <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => set({ page: String(page - 1) }, false)}><ChevronLeft /> {t.previous}</Button>
+            <Button variant="secondary" size="sm" disabled={page >= pages} onClick={() => set({ page: String(page + 1) }, false)}>{t.next} <ChevronRight /></Button>
           </div>
         </nav>
       ) : (
-        <p className="text-[12.5px] text-muted">{total} resource{total === 1 ? "" : "s"}</p>
+        <p className="text-[12.5px] text-muted">{plural(dict.common.resourcesCount, total, locale)}</p>
       )}
 
       <Dialog open={tagDialog} onOpenChange={setTagDialog}>

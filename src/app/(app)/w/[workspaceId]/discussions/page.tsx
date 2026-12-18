@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Hash, Megaphone, MessagesSquare, Search, X } from "lucide-react";
-import { getWorkspaceContext, isUuid } from "@/server/session";
+import { getWorkspaceContext, isUuid, getDict } from "@/server/session";
 import { getMembers, getPeopleMap } from "@/server/queries";
 import { canManage, canParticipate } from "@/lib/permissions";
 import { cn, displayName } from "@/lib/utils";
@@ -20,6 +20,7 @@ const SELECT = "id, author_id, body, created_at, edited_at, deleted_at, is_pinne
 
 export default async function DiscussionsPage({ params, searchParams }: { params: Promise<{ workspaceId: string }>; searchParams: Promise<SP> }) {
   const { workspaceId } = await params;
+  const t = await getDict();
   const sp = await searchParams;
   const { supabase, user, role, workspace } = await getWorkspaceContext(workspaceId);
   const base = `/w/${workspaceId}/discussions`;
@@ -84,7 +85,7 @@ export default async function DiscussionsPage({ params, searchParams }: { params
 
       {/* Channels */}
       <aside className={cn("shrink-0 lg:w-56", threadRoot && "max-lg:hidden")}>
-        <h1 className="mb-2 font-serif text-[22px] font-semibold text-heading">Discussions</h1>
+        <h1 className="mb-2 font-serif text-[22px] font-semibold text-heading">{t.pages.discussions.title}</h1>
         <nav aria-label="Channels" className="scrollbar-thin -mx-1 flex gap-1 overflow-x-auto px-1 lg:flex-col lg:overflow-visible">
           {channels.map((c) => {
             const I = Icon(c.kind);

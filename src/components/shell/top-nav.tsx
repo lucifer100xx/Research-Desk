@@ -11,6 +11,7 @@ import { signOutAction } from "@/server/actions/auth";
 import type { Dictionary } from "@/lib/i18n";
 import { NotificationBell } from "./notification-bell";
 import { ThemeSwitcher } from "./theme-toggle";
+import { LanguageSwitcher } from "./language-switcher";
 import { openCommandPalette } from "./command-palette";
 
 export function TopNav({
@@ -72,19 +73,19 @@ export function TopNav({
           <button
             type="button"
             onClick={openCommandPalette}
-            aria-label="Search"
+            aria-label={t.palette.placeholder}
             className="inline-flex size-9 items-center justify-center rounded-lg text-ink hover:bg-card-muted md:hidden"
           >
             <Search className="size-[18px]" />
           </button>
           <NotificationBell userId={profile.id} initialUnread={unread} label={t.notifications} />
           <Dropdown>
-            <DropdownTrigger className="ml-1 rounded-full" aria-label="Account menu">
+            <DropdownTrigger className="ml-1 rounded-full" aria-label={t.shell.accountMenu}>
               <Avatar id={profile.id} name={profile.full_name || profile.email} size={32} />
             </DropdownTrigger>
             <DropdownContent className="w-64">
               <div className="px-2.5 py-2">
-                <p className="truncate text-[13.5px] font-medium text-heading">{profile.full_name || "Your account"}</p>
+                <p className="truncate text-[13.5px] font-medium text-heading">{profile.full_name || t.shell.yourAccount}</p>
                 <p className="truncate text-[12px] text-muted">{profile.email}</p>
               </div>
               <DropdownSeparator />
@@ -95,22 +96,26 @@ export function TopNav({
                 <Link href="/workspaces"><LayoutGrid /> {t.allWorkspaces}</Link>
               </DropdownItem>
               <DropdownItem asChild>
-                <Link href="/invitations"><Mail /> Invitations</Link>
+                <Link href="/invitations"><Mail /> {t.shell.invitations}</Link>
               </DropdownItem>
               {isReviewer ? (
                 <DropdownItem asChild>
-                  <Link href="/supervisor"><Eye /> {isSupervisor ? t.supervisorPanel : "Review queue"}</Link>
+                  <Link href="/supervisor"><Eye /> {isSupervisor ? t.supervisorPanel : t.shell.reviewQueue}</Link>
                 </DropdownItem>
               ) : null}
               {wid ? (
                 <DropdownItem asChild>
-                  <Link href={`/w/${wid}/settings`}><Settings /> Workspace settings</Link>
+                  <Link href={`/w/${wid}/settings`}><Settings /> {t.pages.settings.title}</Link>
                 </DropdownItem>
               ) : null}
               <DropdownSeparator />
-              <DropdownLabel>Theme</DropdownLabel>
+              <DropdownLabel>{t.shell.theme}</DropdownLabel>
               <div className="px-2 pb-2" onKeyDown={(e) => e.stopPropagation()}>
                 <ThemeSwitcher />
+              </div>
+              <DropdownLabel>{t.shell.language}</DropdownLabel>
+              <div className="px-2 pb-2" onKeyDown={(e) => e.stopPropagation()}>
+                <LanguageSwitcher signedIn />
               </div>
               <DropdownSeparator />
               <DropdownItem onSelect={() => void signOutAction()}>

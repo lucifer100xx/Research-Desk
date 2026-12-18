@@ -42,8 +42,8 @@ export default async function WorkspaceLayout({ children, params }: { children: 
           {workspace.archived_at ? (
             <div role="status" className="no-print mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-line bg-card-muted px-4 py-2.5 text-[13px] text-ink">
               <Archive className="h-4 w-4 text-muted" aria-hidden="true" />
-              <span>This workspace is archived and read-only.</span>
-              {role === "owner" ? <Link href={`/w/${workspaceId}/settings`} className="font-medium text-primary hover:underline">Restore it in settings</Link> : null}
+              <span>{t.shell.archivedBanner}</span>
+              {role === "owner" ? <Link href={`/w/${workspaceId}/settings`} className="font-medium text-primary hover:underline">{t.shell.restoreInSettings}</Link> : null}
             </div>
           ) : null}
           {children}

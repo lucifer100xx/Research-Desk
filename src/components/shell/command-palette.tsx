@@ -8,6 +8,8 @@ import {
   BookOpen, Database, FileText, History, Lightbulb, ListChecks, Loader2, MessagesSquare, NotebookPen, Search, UserRound, CornerDownLeft,
 } from "lucide-react";
 import { cn, splitHighlights } from "@/lib/utils";
+import { useI18n } from "@/components/i18n-provider";
+import type { Dictionary } from "@/lib/i18n";
 
 export function openCommandPalette() {
   window.dispatchEvent(new Event("rd:open-palette"));
@@ -15,26 +17,27 @@ export function openCommandPalette() {
 
 type Result = { kind: string; id: string; title: string; snippet: string; parent_id: string | null };
 
-const KIND: Record<string, { label: string; icon: typeof BookOpen }> = {
-  resource: { label: "Resources", icon: BookOpen },
-  dataset: { label: "Datasets", icon: Database },
-  note: { label: "Notes", icon: NotebookPen },
-  task: { label: "Tasks", icon: ListChecks },
-  finding: { label: "Findings", icon: Lightbulb },
-  discussion: { label: "Discussions", icon: MessagesSquare },
-  member: { label: "Team members", icon: UserRound },
+type PaletteKey = keyof Dictionary["palette"];
+const KIND: Record<string, { label: PaletteKey; icon: typeof BookOpen }> = {
+  resource: { label: "resources", icon: BookOpen },
+  dataset: { label: "datasets", icon: Database },
+  note: { label: "notes", icon: NotebookPen },
+  task: { label: "tasks", icon: ListChecks },
+  finding: { label: "findings", icon: Lightbulb },
+  discussion: { label: "discussions", icon: MessagesSquare },
+  member: { label: "teamMembers", icon: UserRound },
 };
 
-const FILTERS = [
-  { value: "", label: "All" },
-  { value: "resource", label: "Resources" },
-  { value: "note", label: "Notes" },
-  { value: "task", label: "Tasks" },
-  { value: "finding", label: "Findings" },
-  { value: "discussion", label: "Discussions" },
-  { value: "dataset", label: "Datasets" },
-  { value: "citation", label: "Citations" },
-  { value: "member", label: "Members" },
+const FILTERS: { value: string; label: PaletteKey }[] = [
+  { value: "", label: "all" },
+  { value: "resource", label: "resources" },
+  { value: "note", label: "notes" },
+  { value: "task", label: "tasks" },
+  { value: "finding", label: "findings" },
+  { value: "discussion", label: "discussions" },
+  { value: "dataset", label: "datasets" },
+  { value: "citation", label: "citations" },
+  { value: "member", label: "members" },
 ];
 
 function hrefFor(w: string, r: Result) {
@@ -66,6 +69,7 @@ function Highlighted({ text }: { text: string }) {
 }
 
 export function CommandPalette({ fallbackWorkspaceId }: { fallbackWorkspaceId: string | null }) {
+  const { t } = useI18n();
   const params = useParams<{ workspaceId?: string }>();
   const workspaceId = params.workspaceId ?? fallbackWorkspaceId;
   const router = useRouter();
@@ -152,13 +156,13 @@ export function CommandPalette({ fallbackWorkspaceId }: { fallbackWorkspaceId: s
         <D.Content className="fixed left-1/2 top-[8vh] z-50 w-[min(94vw,640px)] -translate-x-1/2 overflow-hidden rounded-2xl border border-line bg-card shadow-2xl focus:outline-none">
           <D.Title className="sr-only">Search the workspace</D.Title>
           <D.Description className="sr-only">Search resources, notes, tasks, findings, discussions and members.</D.Description>
-          <Command shouldFilter={false} loop label="Search">
+          <Command shouldFilter={false} loop label={t.palette.placeholder}>
             <div className="flex items-center gap-2 border-b border-line px-4">
               {loading ? <Loader2 className="size-4 animate-spin text-muted" /> : <Search className="size-4 text-muted" />}
               <Command.Input
                 value={query}
                 onValueChange={setQuery}
-                placeholder={workspaceId ? "Search this workspace…" : "Open a workspace to search it"}
+                placeholder={workspaceId ? t.palette.placeholder : t.palette.noWorkspace}
                 className="h-12 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-muted"
               />
             </div>
@@ -173,14 +177,14 @@ export function CommandPalette({ fallbackWorkspaceId }: { fallbackWorkspaceId: s
                     filter === f.value ? "border-primary bg-primary text-white" : "border-line text-muted hover:text-ink",
                   )}
                 >
-                  {f.label}
+                  {t.palette[f.label]}
                 </button>
               ))}
             </div>
             <Command.List className="scrollbar-thin max-h-[55vh] overflow-y-auto p-2">
               {query.trim().length < 2 ? (
                 recent.length ? (
-                  <Command.Group heading="Recent searches" className="text-[11.5px] font-semibold uppercase tracking-wide text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
+                  <Command.Group heading={t.palette.recent} className="text-[11.5px] font-semibold uppercase tracking-wide text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
                     {recent.map((r) => (
                       <Command.Item
                         key={r}
@@ -193,18 +197,19 @@ export function CommandPalette({ fallbackWorkspaceId }: { fallbackWorkspaceId: s
                     ))}
                   </Command.Group>
                 ) : (
-                  <p className="px-3 py-8 text-center text-[13px] text-muted">Type at least two characters. Use ↑ ↓ to move and Enter to open.</p>
+                  <p className="px-3 py-8 text-center text-[13px] text-muted">{t.palette.hint}</p>
                 )
               ) : (
                 <>
                   <Command.Empty className="px-3 py-8 text-center text-[13px] text-muted">
-                    {loading ? "Searching…" : "Nothing matches that yet."}
+                    {loading ? t.palette.searching : t.palette.nothing}
                   </Command.Empty>
                   {grouped.map(([kind, items]) => {
-                    const meta = KIND[kind] ?? { label: kind, icon: FileText };
-                    const Icon = meta.icon;
+                    const meta = KIND[kind];
+                    const heading = meta ? t.palette[meta.label] : kind;
+                    const Icon = meta?.icon ?? FileText;
                     return (
-                      <Command.Group key={kind} heading={meta.label} className="text-[11.5px] font-semibold uppercase tracking-wide text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
+                      <Command.Group key={kind} heading={heading} className="text-[11.5px] font-semibold uppercase tracking-wide text-muted [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
                         {items.map((r) => (
                           <Command.Item
                             key={`${r.kind}-${r.id}`}

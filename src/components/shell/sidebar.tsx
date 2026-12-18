@@ -6,8 +6,8 @@ import { useEffect, useState } from "react";
 import { ChevronsUpDown, Folder, PanelLeftClose, PanelLeftOpen, Plus, Star, Check, LayoutGrid, Archive } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownSeparator, DropdownTrigger } from "@/components/ui/dropdown";
-import { WORKSPACE_TYPE_LABEL, type WorkspaceType } from "@/lib/constants";
-import { ROLE_LABEL, type Role } from "@/lib/permissions";
+import type { WorkspaceType } from "@/lib/constants";
+import type { Role } from "@/lib/permissions";
 import type { Dictionary } from "@/lib/i18n";
 import { workspaceNav } from "./nav-items";
 import { WorkspaceIcon } from "./workspace-icon";
@@ -34,21 +34,21 @@ export function WorkspaceSwitcher({
           "flex w-full items-center gap-2.5 rounded-lg border border-transparent p-1.5 text-left hover:border-line hover:bg-card",
           compact && "justify-center",
         )}
-        aria-label="Switch workspace"
+        aria-label={t.shell.switchWorkspace}
       >
         <WorkspaceIcon icon={current.icon} color={current.color} size={30} />
         {!compact ? (
           <>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[13.5px] font-semibold text-heading">{current.name}</span>
-              <span className="block truncate text-[11.5px] text-muted">{ROLE_LABEL[role]} · {WORKSPACE_TYPE_LABEL[current.type]}</span>
+              <span className="block truncate text-[11.5px] text-muted">{t.role[role]} · {t.workspaceType[current.type]}</span>
             </span>
             <ChevronsUpDown className="size-4 text-muted" />
           </>
         ) : null}
       </DropdownTrigger>
       <DropdownContent align="start" className="w-72">
-        <DropdownLabel>Your workspaces</DropdownLabel>
+        <DropdownLabel>{t.shell.yourWorkspaces}</DropdownLabel>
         <div className="scrollbar-thin max-h-72 overflow-y-auto">
           {workspaces.map((w) => (
             <DropdownItem key={w.id} asChild>
@@ -56,7 +56,7 @@ export function WorkspaceSwitcher({
                 <WorkspaceIcon icon={w.icon} color={w.color} size={24} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate">{w.name}</span>
-                  <span className="block text-[11px] text-muted">{ROLE_LABEL[w.role]}{w.archived_at ? " · Archived" : ""}</span>
+                  <span className="block text-[11px] text-muted">{t.role[w.role]}{w.archived_at ? ` · ${t.common.archived}` : ""}</span>
                 </span>
                 {w.id === current.id ? <Check className="!text-primary" /> : null}
               </Link>
@@ -112,7 +112,7 @@ export function Sidebar({
         "no-print sticky top-14 hidden h-[calc(100dvh-3.5rem)] shrink-0 flex-col border-r border-line bg-sidebar transition-[width] duration-200 lg:flex",
         collapsed ? "w-[68px]" : "w-[248px]",
       )}
-      aria-label="Workspace navigation"
+      aria-label={t.shell.workspaceNav}
     >
       <div className="p-3 pb-2">
         <WorkspaceSwitcher current={workspace} workspaces={workspaces} role={role} compact={collapsed} t={t} />
@@ -161,7 +161,7 @@ export function Sidebar({
                 ))}
               </ul>
             ) : (
-              <p className="px-2.5 text-[12px] text-muted">Star resources to pin them here.</p>
+              <p className="px-2.5 text-[12px] text-muted">{t.shell.starHint}</p>
             )}
 
             <p className="mb-1 mt-5 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted">{t.folders}</p>
@@ -177,7 +177,7 @@ export function Sidebar({
                 ))}
               </ul>
             ) : (
-              <p className="px-2.5 text-[12px] text-muted">No folders yet.</p>
+              <p className="px-2.5 text-[12px] text-muted">{t.shell.noFolders}</p>
             )}
           </>
         ) : null}
@@ -187,9 +187,9 @@ export function Sidebar({
           type="button"
           onClick={toggle}
           className={cn("flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12.5px] text-muted hover:bg-card hover:text-ink", collapsed && "justify-center")}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={collapsed ? t.shell.expandSidebar : t.shell.collapseSidebar}
         >
-          {collapsed ? <PanelLeftOpen className="size-4" /> : <><PanelLeftClose className="size-4" /> Collapse</>}
+          {collapsed ? <PanelLeftOpen className="size-4" /> : <><PanelLeftClose className="size-4" /> {t.shell.collapse}</>}
         </button>
       </div>
     </aside>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BookOpenText, Braces, FileSpreadsheet, FileText, Lightbulb, ListChecks, Quote } from "lucide-react";
-import { getWorkspaceContext } from "@/server/session";
+import { getWorkspaceContext, getDict } from "@/server/session";
 import { canManage } from "@/lib/permissions";
 import { REPORT_SECTIONS } from "@/server/report";
 import { CITATION_STYLES } from "@/lib/citations";
@@ -14,6 +14,7 @@ export const metadata: Metadata = { title: "Reports & Export" };
 
 export default async function ReportsPage({ params }: { params: Promise<{ workspaceId: string }> }) {
   const { workspaceId } = await params;
+  const t = await getDict();
   const { supabase, workspace, role } = await getWorkspaceContext(workspaceId);
   const base = `/w/${workspaceId}`;
   const count = (q: PromiseLike<{ count: number | null }>) => q.then((r) => r.count ?? 0);
@@ -37,8 +38,8 @@ export default async function ReportsPage({ params }: { params: Promise<{ worksp
   return (
     <div>
       <PageHeader
-        title="Reports & Export"
-        description="Assemble a report from what the team has recorded, or take the raw data with you."
+        title={t.pages.reports.title}
+        description={t.pages.reports.description}
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">

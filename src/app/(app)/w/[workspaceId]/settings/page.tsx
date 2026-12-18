@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { fmt } from "@/lib/i18n";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { getWorkspaceContext } from "@/server/session";
-import { canEdit, canManage, ROLE_LABEL } from "@/lib/permissions";
+import { getWorkspaceContext, getDict } from "@/server/session";
+import { canEdit, canManage } from "@/lib/permissions";
 import { PageHeader } from "@/components/ui/misc";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { WorkspaceForm, type WorkspaceFields } from "@/components/settings/workspace-form";
@@ -14,6 +15,7 @@ export const metadata: Metadata = { title: "Workspace settings" };
 
 export default async function WorkspaceSettingsPage({ params }: { params: Promise<{ workspaceId: string }> }) {
   const { workspaceId } = await params;
+  const t = await getDict();
   const { supabase, workspace, role } = await getWorkspaceContext(workspaceId);
   const [{ data: questions }, { data: findingLinks }, { data: taskLinks }] = await Promise.all([
     supabase.from("research_questions").select("id, question").eq("workspace_id", workspaceId).order("position").order("created_at"),
@@ -45,8 +47,8 @@ export default async function WorkspaceSettingsPage({ params }: { params: Promis
   return (
     <div className="max-w-3xl">
       <PageHeader
-        title="Workspace settings"
-        description={<>You are {role === "owner" ? "the owner" : `a ${ROLE_LABEL[role].toLowerCase()}`} in this workspace.</>}
+        title={t.pages.settings.title}
+        description={role === "owner" ? t.pages.settings.youAreOwner : fmt(t.pages.settings.youAre, { role: t.role[role] })}
       />
 
       <div className="space-y-6">

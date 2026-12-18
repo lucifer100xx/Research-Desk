@@ -77,7 +77,7 @@ export function PreferencesForm({ locale }: { locale: string }) {
         <p className="mb-1.5 text-[13px] font-medium text-heading">Theme</p>
         <ThemeSwitcher onChange={(theme) => void updatePreferences({ theme })} />
       </div>
-      <Field label="Language" htmlFor="pf-locale" hint="Menus and navigation follow this. Your research content stays in whatever language you write it in.">
+      <Field label="Language" htmlFor="pf-locale" hint="Menus, navigation and the main screens follow this. Your research content stays in whatever language you write it in.">
         <Select
           id="pf-locale"
           className="max-w-xs"

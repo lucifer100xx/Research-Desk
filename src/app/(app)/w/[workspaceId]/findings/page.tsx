@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FileText, Lightbulb, Plus, Search } from "lucide-react";
-import { getWorkspaceContext, isUuid } from "@/server/session";
+import { getWorkspaceContext, isUuid, getDict } from "@/server/session";
 import { getPeopleMap } from "@/server/queries";
 import { canEdit } from "@/lib/permissions";
 import { CONFIDENCE } from "@/lib/constants";
@@ -26,6 +26,7 @@ const SCOPES = [
 
 export default async function FindingsPage({ params, searchParams }: { params: Promise<{ workspaceId: string }>; searchParams: Promise<{ scope?: string; q?: string; question?: string }> }) {
   const { workspaceId } = await params;
+  const t = await getDict();
   const sp = await searchParams;
   const { supabase, user, role, workspace } = await getWorkspaceContext(workspaceId);
   const scope = SCOPES.some((s) => s.value === sp.scope) ? sp.scope! : "all";
@@ -70,8 +71,8 @@ export default async function FindingsPage({ params, searchParams }: { params: P
   return (
     <div>
       <PageHeader
-        title="Research Findings"
-        description="Claims backed by sources. A finding counts as verified only after a reviewer has checked its evidence."
+        title={t.pages.findings.title}
+        description={t.pages.findings.description}
         actions={writable ? <Button asChild><Link href={`${base}/findings/new`}><Plus /> New finding</Link></Button> : null}
       />
 

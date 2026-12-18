@@ -62,7 +62,7 @@ export function MobileNav({ t, canAdd }: { t: Dictionary; canAdd: boolean }) {
                 <D.Content className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl border-t border-line bg-card pb-[calc(env(safe-area-inset-bottom)+12px)] focus:outline-none">
                   <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-line" />
                   <D.Title className="px-5 pt-3 font-serif text-[17px] font-semibold text-heading">{t.workspace}</D.Title>
-                  <D.Description className="sr-only">All workspace sections</D.Description>
+                  <D.Description className="sr-only">{t.shell.allSections}</D.Description>
                   <ul className="grid grid-cols-3 gap-2 p-4">
                     {workspaceNav(base, t).map(({ href, label, icon: Icon }) => (
                       <li key={href}>

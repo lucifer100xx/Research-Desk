@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { addDays, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameMonth, isToday, parseISO, startOfMonth, startOfWeek } from "date-fns";
 import { ChevronLeft, ChevronRight, ClipboardList, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getWorkspaceContext, isUuid } from "@/server/session";
+import { getWorkspaceContext, isUuid, getDict } from "@/server/session";
 import { getMembers, getResearchQuestions } from "@/server/queries";
 import { canEdit } from "@/lib/permissions";
 import { TASK_STATUS, type TaskStatus } from "@/lib/constants";
@@ -23,6 +23,7 @@ type SP = { scope?: string; view?: string; month?: string; task?: string; new?: 
 
 export default async function TasksPage({ params, searchParams }: { params: Promise<{ workspaceId: string }>; searchParams: Promise<SP> }) {
   const { workspaceId } = await params;
+  const t = await getDict();
   const sp = await searchParams;
   // Notification links use ?task=, which predates the task page.
   if (isUuid(sp.task)) redirect(`/w/${workspaceId}/tasks/${sp.task}`);
@@ -85,8 +86,8 @@ export default async function TasksPage({ params, searchParams }: { params: Prom
   return (
     <div>
       <PageHeader
-        title="Research Tasks"
-        description="Plan the work, see who's on what, and get sign-off where it matters."
+        title={t.pages.tasks.title}
+        description={t.pages.tasks.description}
         actions={
           editable ? (
             <Button asChild className="hidden lg:inline-flex">

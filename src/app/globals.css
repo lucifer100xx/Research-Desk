@@ -265,3 +265,10 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* Letter-spacing pulls Bengali conjuncts apart, so drop it wherever the text is Bengali.
+   Unlayered on purpose: it has to win over component and utility layers. */
+:lang(bn) .eyebrow,
+:lang(bn) [class*="tracking-"] {
+  letter-spacing: normal;
+}

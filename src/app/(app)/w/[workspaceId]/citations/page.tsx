@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertTriangle, Download, Quote, Upload } from "lucide-react";
-import { getWorkspaceContext } from "@/server/session";
+import { getWorkspaceContext, getDict } from "@/server/session";
 import { getFolders } from "@/server/queries";
 import { CITATION_SCOPES, loadCitable, parseScope } from "@/server/citation-scope";
 import { CITATION_STYLES, formatBibliography, formatInText, missingFields, type CitationStyle } from "@/lib/citations";
@@ -20,6 +20,7 @@ type SP = { style?: string; scope?: string; folder?: string; import?: string; mi
 
 export default async function CitationsPage({ params, searchParams }: { params: Promise<{ workspaceId: string }>; searchParams: Promise<SP> }) {
   const { workspaceId } = await params;
+  const t = await getDict();
   const sp = await searchParams;
   const { user, role, workspace } = await getWorkspaceContext(workspaceId);
   const style: CitationStyle = CITATION_STYLES.some((s) => s.value === sp.style) ? (sp.style as CitationStyle) : "apa";
@@ -43,8 +44,8 @@ export default async function CitationsPage({ params, searchParams }: { params: 
   return (
     <div>
       <PageHeader
-        title="Citations"
-        description="Your bibliography, formatted from the metadata you collected. Nothing is filled in for you, so gaps show up as warnings rather than invented details."
+        title={t.pages.citations.title}
+        description={t.pages.citations.description}
         actions={writable ? <Button asChild variant="secondary"><Link href={`${base}/citations?import=1#import`}><Upload /> Import BibTeX/RIS</Link></Button> : null}
       />
 

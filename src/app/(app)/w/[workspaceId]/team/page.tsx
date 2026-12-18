@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { fmt, plural } from "@/lib/i18n";
 import Link from "next/link";
 import { Link2, Mail } from "lucide-react";
-import { getWorkspaceContext } from "@/server/session";
+import { getWorkspaceContext, getDict, getLocale } from "@/server/session";
 import { getPeopleMap } from "@/server/queries";
 import { assignableRoles, canManage, ROLE_LABEL, type Role } from "@/lib/permissions";
 import { cn, daysAgoIso, displayName, formatDate, timeAgo } from "@/lib/utils";
@@ -24,6 +25,7 @@ const RANGES = [
 
 export default async function TeamPage({ params, searchParams }: { params: Promise<{ workspaceId: string }>; searchParams: Promise<{ range?: string }> }) {
   const { workspaceId } = await params;
+  const [t, locale] = await Promise.all([getDict(), getLocale()]);
   const sp = await searchParams;
   const { supabase, user, role, workspace } = await getWorkspaceContext(workspaceId);
   const range = RANGES.some((r) => r.value === sp.range) ? sp.range! : "all";
@@ -53,8 +55,8 @@ export default async function TeamPage({ params, searchParams }: { params: Promi
   return (
     <div>
       <PageHeader
-        title="Team Members"
-        description={`${rows.length} member${rows.length === 1 ? "" : "s"}. Counts show what each person recorded here; they are not a score.`}
+        title={t.pages.team.title}
+        description={fmt(t.pages.team.description, { members: plural(t.common.membersCount, rows.length, locale) })}
         actions={manager ? <InviteButton workspaceId={workspaceId} roles={roleOptions as Exclude<Role, "owner">[]} /> : null}
       />
 

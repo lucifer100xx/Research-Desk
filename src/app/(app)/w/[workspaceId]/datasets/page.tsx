@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Database, Download, FileSpreadsheet, Plus } from "lucide-react";
-import { getWorkspaceContext, isUuid } from "@/server/session";
+import { getWorkspaceContext, isUuid, getDict } from "@/server/session";
 import { getPeopleMap } from "@/server/queries";
 import { canEdit } from "@/lib/permissions";
 import { dataKindFor } from "@/lib/data-kind";
@@ -18,6 +18,7 @@ const TABULAR = new Set(["csv", "tsv", "json", "xlsx"]);
 
 export default async function DatasetsPage({ params, searchParams }: { params: Promise<{ workspaceId: string }>; searchParams: Promise<{ file?: string }> }) {
   const { workspaceId } = await params;
+  const t = await getDict();
   const sp = await searchParams;
   const { supabase, role, workspace } = await getWorkspaceContext(workspaceId);
 
@@ -43,8 +44,8 @@ export default async function DatasetsPage({ params, searchParams }: { params: P
   return (
     <div>
       <PageHeader
-        title="Datasets"
-        description="Spreadsheets and data files from the library. Previews and column summaries run in your browser; the files stay in private storage."
+        title={t.pages.datasets.title}
+        description={t.pages.datasets.description}
         actions={writable ? <Button asChild><Link href={`${base}/library/new?mode=file&type=dataset`}><Plus /> Add dataset</Link></Button> : null}
       />
 

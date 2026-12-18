@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Waypoints } from "lucide-react";
-import { getWorkspaceContext } from "@/server/session";
+import { getWorkspaceContext, getDict } from "@/server/session";
 import { loadGraph } from "@/server/graph";
 import { PageHeader, EmptyState } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ export const metadata: Metadata = { title: "Knowledge Graph" };
 
 export default async function GraphPage({ params }: { params: Promise<{ workspaceId: string }> }) {
   const { workspaceId } = await params;
+  const t = await getDict();
   const { supabase } = await getWorkspaceContext(workspaceId);
   const graph = await loadGraph(supabase, workspaceId);
   const base = `/w/${workspaceId}`;
@@ -18,8 +19,8 @@ export default async function GraphPage({ params }: { params: Promise<{ workspac
   return (
     <div className="mx-auto max-w-[1400px]">
       <PageHeader
-        title="Knowledge Graph"
-        description="How your questions, sources, findings, notes and tasks connect, drawn from the links your team has made."
+        title={t.pages.graph.title}
+        description={t.pages.graph.description}
       />
       {graph.nodes.length ? (
         <KnowledgeGraph graph={{ nodes: graph.nodes, edges: graph.edges }} truncated={graph.truncated} />

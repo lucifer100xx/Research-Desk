@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BookOpenCheck, CheckCircle2, Download, GitCompareArrows } from "lucide-react";
-import { getWorkspaceContext, isUuid } from "@/server/session";
+import { getWorkspaceContext, isUuid, getDict } from "@/server/session";
 import { getPeopleMap } from "@/server/queries";
 import { canEdit, canManage, canParticipate } from "@/lib/permissions";
 import { LIT_FIELDS, MATRIX_FIELDS, RELEVANCE, customValue } from "@/lib/literature";
@@ -32,6 +32,7 @@ type SP = { view?: string; review?: string; show?: string; ids?: string | string
 
 export default async function LiteraturePage({ params, searchParams }: { params: Promise<{ workspaceId: string }>; searchParams: Promise<SP> }) {
   const { workspaceId } = await params;
+  const t = await getDict();
   const sp = await searchParams;
   const base = `/w/${workspaceId}`;
   if (isUuid(sp.review)) redirect(`${base}/literature/${sp.review}`);
@@ -70,8 +71,8 @@ export default async function LiteraturePage({ params, searchParams }: { params:
   return (
     <div>
       <PageHeader
-        title="Literature Review"
-        description="Screen sources, extract what each one says, and compare them side by side."
+        title={t.pages.literature.title}
+        description={t.pages.literature.description}
         actions={
           <>
             {all.length ? (

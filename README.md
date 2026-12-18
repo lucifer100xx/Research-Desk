@@ -24,7 +24,7 @@ It's built so the evidence trail stays intact. Every finding links to the source
 | **Citations** | APA, IEEE, MLA, Chicago and Harvard. Copy or download text, BibTeX or RIS. Import BibTeX/RIS. Flags sources missing the metadata a citation needs. |
 | **Reports & Export** | Report builder with a print-ready preview (save as PDF), plus Word (.docx) and Markdown downloads. CSV exports for literature, findings, tasks and library. Full JSON backup for owners and team leaders. |
 | **Search** | Ctrl/Cmd+K across sources, notes, findings, tasks and messages, filtered by permissions in the database. |
-| **Everything else** | Notifications with per-type preferences, light and dark themes, English and Bengali navigation, two-factor sign-in (authenticator app), installable as a PWA, responsive down to phones. |
+| **Everything else** | Notifications with per-type preferences, light and dark themes, English and Bengali interface (switch from the account menu or the sign-in page; dates and numbers follow the language), two-factor sign-in (authenticator app), installable as a PWA, responsive down to phones. |
 
 ## Stack
 
@@ -140,7 +140,7 @@ Everything in the "What's in it" table is built and covered by tests where it ma
 Honest gaps, roughly in order of usefulness:
 
 - **AI assistant.** Not included. The app works fully without one, and the privacy page says research isn't sent to AI providers. If one is added, it needs explicit per-workspace consent before sending any private content, and it must never mark anything verified. The `profiles.ai_consent` column is already there for this.
-- **Bengali translation** covers navigation and menus. Page content and messages are still English.
+- **Bengali translation** covers the app shell, sign-in and sign-up, the overview, the library, every page heading, status labels and the activity feed. Forms, dialogs, detail pages and server messages (validation errors, notification text, exports) are still English. Strings live in `src/lib/i18n/`, and a unit test fails if the Bengali dictionary misses a key or a `{slot}`.
 - **Offline use.** The service worker only shows an offline notice. It deliberately caches no research data, since that may sit on a shared computer.
 
 ### Before a public launch

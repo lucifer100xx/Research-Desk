@@ -1,3 +1,6 @@
+import { DICTIONARIES, type Dictionary } from "@/lib/i18n";
+import type { TaskStatus } from "@/lib/constants";
+
 export type ActivityRow = {
   id: number;
   action: string;
@@ -9,37 +12,13 @@ export type ActivityRow = {
   actor_id: string | null;
 };
 
-const VERB: Record<string, string> = {
-  "resource.created": "added",
-  "resource.deleted": "moved to trash",
-  "resource.restored": "restored",
-  "finding.created": "drafted a finding",
-  "note.created": "wrote a note",
-  "note.shared": "shared a note",
-  "task.created": "created a task",
-  "task.completed": "completed",
-  "task.moved": "moved",
-  "literature.reviewed": "started reviewing",
-  "literature.screened": "screened",
-  "comment.created": "commented on",
-  "feedback.created": "left feedback on",
-  "member.joined": "joined the workspace",
-  "member.left": "left the workspace",
-  "member.role_changed": "changed the role of",
-  "gap.created": "noted a research gap",
-  "review.approved": "verified",
-  "review.changes_requested": "requested changes on",
-  "review.rejected": "rejected",
-  "review.started": "started reviewing",
-  "review.comment": "reviewed",
-};
-
-export function describeActivity(a: ActivityRow): { verb: string; object: string | null } {
-  const verb = VERB[a.action] ?? a.action.replace(/[._]/g, " ");
+export function describeActivity(a: ActivityRow, t: Dictionary = DICTIONARIES.en): { verb: string; object: string | null } {
+  const verb = t.activity[a.action] ?? a.action.replace(/[._]/g, " ");
   if (a.action.startsWith("member.")) return { verb, object: a.action === "member.role_changed" ? a.entity_title : null };
   const meta = (a.metadata ?? {}) as Record<string, string>;
   if (a.action === "task.moved" && meta.to) {
-    return { verb: `moved`, object: `${a.entity_title ?? "a task"} → ${meta.to.replace("_", " ")}` };
+    const to = t.taskStatus[meta.to as TaskStatus] ?? meta.to.replace("_", " ");
+    return { verb, object: `${a.entity_title ?? "—"} → ${to}` };
   }
   return { verb, object: a.entity_title };
 }

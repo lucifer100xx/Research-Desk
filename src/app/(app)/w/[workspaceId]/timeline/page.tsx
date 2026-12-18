@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarClock, CheckCircle2, Circle, CircleDot, Flag, MapPin, Users } from "lucide-react";
-import { getWorkspaceContext } from "@/server/session";
+import { getWorkspaceContext, getDict } from "@/server/session";
 import { canManage, canParticipate } from "@/lib/permissions";
 import { cn, daysAgoIso, formatDate } from "@/lib/utils";
 import { PageHeader } from "@/components/ui/misc";
@@ -14,6 +14,7 @@ export const metadata: Metadata = { title: "Timeline" };
 
 export default async function TimelinePage({ params }: { params: Promise<{ workspaceId: string }> }) {
   const { workspaceId } = await params;
+  const t = await getDict();
   const { supabase, user, role, workspace } = await getWorkspaceContext(workspaceId);
   const now = daysAgoIso(0);
   const today = now.slice(0, 10);
@@ -48,8 +49,8 @@ export default async function TimelinePage({ params }: { params: Promise<{ works
   return (
     <div>
       <PageHeader
-        title="Timeline"
-        description="Research stages, deadlines and meetings in one place."
+        title={t.pages.timeline.title}
+        description={t.pages.timeline.description}
         actions={<>{manager ? <AddMilestoneButton workspaceId={workspaceId} /> : null}{participant ? <AddEventButton workspaceId={workspaceId} /> : null}</>}
       />
 

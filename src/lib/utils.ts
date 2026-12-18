@@ -1,6 +1,8 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { format, formatDistanceToNowStrict, isValid, parseISO } from "date-fns";
+import { bn as bnLocale } from "date-fns/locale/bn";
+import { localizeDigits, type Locale } from "@/lib/i18n";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -12,19 +14,25 @@ function toDate(value: string | Date | null | undefined) {
   return isValid(d) ? d : null;
 }
 
-export function formatDate(value: string | Date | null | undefined, pattern = "MMM d, yyyy") {
+// Bengali reads day before month.
+const BN_PATTERN: Record<string, string> = { "MMM d, yyyy": "d MMM yyyy", "MMM d": "d MMM", "MMMM d, yyyy": "d MMMM yyyy" };
+
+export function formatDate(value: string | Date | null | undefined, pattern = "MMM d, yyyy", locale: Locale = "en") {
   const d = toDate(value);
-  return d ? format(d, pattern) : "";
+  if (!d) return "";
+  if (locale === "bn") return localizeDigits(format(d, BN_PATTERN[pattern] ?? pattern, { locale: bnLocale }), "bn");
+  return format(d, pattern);
 }
 
-export function formatShortDate(value: string | Date | null | undefined) {
-  return formatDate(value, "MMM d");
+export function formatShortDate(value: string | Date | null | undefined, locale: Locale = "en") {
+  return formatDate(value, "MMM d", locale);
 }
 
-export function timeAgo(value: string | Date | null | undefined) {
+export function timeAgo(value: string | Date | null | undefined, locale: Locale = "en") {
   const d = toDate(value);
   if (!d) return "";
   const diff = Date.now() - d.getTime();
+  if (locale === "bn") return diff < 45_000 ? "এইমাত্র" : formatDistanceToNowStrict(d, { locale: bnLocale, addSuffix: true });
   if (diff < 45_000) return "just now";
   return `${formatDistanceToNowStrict(d)} ago`;
 }

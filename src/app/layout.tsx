@@ -3,6 +3,7 @@ import { Inter, Lora, Noto_Sans_Bengali } from "next/font/google";
 import { ServiceWorker } from "@/components/shell/service-worker";
 import { Toaster } from "sonner";
 import { getLocale } from "@/server/session";
+import { I18nProvider } from "@/components/i18n-provider";
 import "./globals.css";
 
 const lora = Lora({ subsets: ["latin"], variable: "--font-lora", display: "swap" });
@@ -37,7 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        {children}
+        <I18nProvider locale={locale}>{children}</I18nProvider>
         <ServiceWorker />
         <Toaster
           position="bottom-right"

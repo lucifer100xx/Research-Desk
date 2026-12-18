@@ -2,7 +2,7 @@ import { daysAgoIso } from "@/lib/utils";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus, Upload } from "lucide-react";
-import { getWorkspaceContext } from "@/server/session";
+import { getWorkspaceContext, getDict } from "@/server/session";
 import { getFolders, getMembers, getResearchQuestions, getTags } from "@/server/queries";
 import { PageHeader } from "@/components/ui/misc";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,7 @@ type SP = { q?: string; group?: string; type?: string; status?: string; by?: str
 
 export default async function LibraryPage({ params, searchParams }: { params: Promise<{ workspaceId: string }>; searchParams: Promise<SP> }) {
   const { workspaceId } = await params;
+  const t = await getDict();
   const sp = await searchParams;
   const { supabase, user, role, workspace } = await getWorkspaceContext(workspaceId);
   const [members, folders, tags, questions] = await Promise.all([getMembers(workspaceId), getFolders(workspaceId), getTags(workspaceId), getResearchQuestions(workspaceId)]);
@@ -119,20 +120,20 @@ export default async function LibraryPage({ params, searchParams }: { params: Pr
   return (
     <div>
       <PageHeader
-        title="Research Library"
-        description="All collected resources for your research, with who added them and why."
+        title={t.pages.library.title}
+        description={t.pages.library.description}
         actions={
           editable ? (
             <>
-              <Button asChild variant="secondary"><Link href={`/w/${workspaceId}/citations?import=1`}><Upload /> Import BibTeX/RIS</Link></Button>
-              <Button asChild><Link href={`/w/${workspaceId}/library/new`}><Plus /> Add Resource</Link></Button>
+              <Button asChild variant="secondary"><Link href={`/w/${workspaceId}/citations?import=1`}><Upload /> {t.libraryPage.importBib}</Link></Button>
+              <Button asChild><Link href={`/w/${workspaceId}/library/new`}><Plus /> {t.addResource}</Link></Button>
             </>
           ) : null
         }
       />
       <LibraryToolbar
         groupCounts={groupCounts}
-        members={members.map((m) => ({ id: m.user_id, name: m.full_name || m.email || "Member" }))}
+        members={members.map((m) => ({ id: m.user_id, name: m.full_name || m.email || t.libraryPage.member }))}
         folders={folders}
         tags={tags}
         questions={questions}

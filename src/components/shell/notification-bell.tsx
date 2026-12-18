@@ -7,11 +7,14 @@ import { Bell, CheckCheck } from "lucide-react";
 import { Popover } from "radix-ui";
 import { createClient } from "@/lib/supabase/client";
 import { subscribeAuthed } from "@/lib/supabase/realtime";
+import { useI18n } from "@/components/i18n-provider";
+import { num, plural } from "@/lib/i18n";
 import { cn, timeAgo } from "@/lib/utils";
 
 type Notification = { id: string; title: string; body: string | null; link: string | null; read_at: string | null; created_at: string };
 
 export function NotificationBell({ userId, initialUnread, label }: { userId: string; initialUnread: number; label: string }) {
+  const { t, locale } = useI18n();
   const [unread, setUnread] = useState(initialUnread);
   const [items, setItems] = useState<Notification[] | null>(null);
   const [open, setOpen] = useState(false);
@@ -61,13 +64,13 @@ export function NotificationBell({ userId, initialUnread, label }: { userId: str
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
-        aria-label={unread ? `${label} (${unread} unread)` : label}
+        aria-label={unread ? `${label} (${plural(t.shell.unreadCount, unread, locale)})` : label}
         className="relative inline-flex size-9 items-center justify-center rounded-lg text-ink hover:bg-card-muted"
       >
         <Bell className="size-[18px]" />
         {unread > 0 ? (
           <span className="absolute right-1 top-1 inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-4 text-white">
-            {unread > 99 ? "99+" : unread}
+            {unread > 99 ? num(99, locale) + "+" : num(unread, locale)}
           </span>
         ) : null}
       </Popover.Trigger>
@@ -76,14 +79,14 @@ export function NotificationBell({ userId, initialUnread, label }: { userId: str
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <p className="font-serif text-[16px] font-semibold text-heading">{label}</p>
             <button type="button" onClick={markAllRead} className="inline-flex items-center gap-1 text-[12.5px] text-primary hover:underline">
-              <CheckCheck className="size-3.5" /> Mark all read
+              <CheckCheck className="size-3.5" /> {t.shell.markAllRead}
             </button>
           </div>
           <ul className="scrollbar-thin max-h-[60vh] overflow-y-auto py-1">
             {items === null ? (
-              <li className="px-4 py-6 text-center text-[13px] text-muted">Loading…</li>
+              <li className="px-4 py-6 text-center text-[13px] text-muted">{t.shell.loading}</li>
             ) : items.length === 0 ? (
-              <li className="px-4 py-8 text-center text-[13px] text-muted">You're all caught up.</li>
+              <li className="px-4 py-8 text-center text-[13px] text-muted">{t.shell.noNotifications}</li>
             ) : (
               items.map((n) => (
                 <li key={n.id}>
@@ -96,7 +99,7 @@ export function NotificationBell({ userId, initialUnread, label }: { userId: str
                     <span className="min-w-0">
                       <span className="block text-[13.5px] text-ink">{n.title}</span>
                       {n.body ? <span className="mt-0.5 line-clamp-2 block text-[12.5px] text-muted">{n.body}</span> : null}
-                      <span className="mt-0.5 block text-[11.5px] text-muted">{timeAgo(n.created_at)}</span>
+                      <span className="mt-0.5 block text-[11.5px] text-muted">{timeAgo(n.created_at, locale)}</span>
                     </span>
                   </button>
                 </li>
@@ -105,7 +108,7 @@ export function NotificationBell({ userId, initialUnread, label }: { userId: str
           </ul>
           <div className="border-t border-line px-4 py-2.5 text-center">
             <Link href="/notifications" onClick={() => setOpen(false)} className="text-[13px] text-primary hover:underline">
-              See all notifications
+              {t.shell.seeAllNotifications}
             </Link>
           </div>
         </Popover.Content>
