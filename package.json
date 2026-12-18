@@ -8,11 +8,13 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --project unit",
     "test:e2e": "playwright test --trace off",
     "db:start": "supabase start -x studio,edge-runtime,logflare,vector,imgproxy,postgres-meta,supavisor",
     "db:reset": "supabase db reset",
-    "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts"
+    "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
+    "test:rls": "vitest run --project rls",
+    "test:all": "npm run test && npm run test:rls && npm run test:e2e"
   },
   "dependencies": {
     "@citation-js/core": "^0.9.0",
