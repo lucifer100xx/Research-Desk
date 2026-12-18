@@ -21,7 +21,17 @@ function kindOf(f: FileRow) {
   return dataKindFor(f.file_name, f.mime_type) ? ("data" as const) : ("other" as const);
 }
 
-export function FilePanel({ workspaceId, files, canDelete }: { workspaceId: string; files: FileRow[]; canDelete: boolean }) {
+export function FilePanel({
+  workspaceId,
+  files,
+  canDelete,
+  annotate,
+}: {
+  workspaceId: string;
+  files: FileRow[];
+  canDelete: boolean;
+  annotate?: { userId: string; canAnnotate: boolean; canModerate: boolean };
+}) {
   const router = useRouter();
   const [active, setActive] = React.useState(files[0]?.id);
   const [pending, start] = React.useTransition();
@@ -72,7 +82,7 @@ export function FilePanel({ workspaceId, files, canDelete }: { workspaceId: stri
           );
         })}
       </ul>
-      {kind === "pdf" ? <PdfViewer key={file.id} src={src} /> : null}
+      {kind === "pdf" ? <PdfViewer key={file.id} src={src} annotations={annotate ? { fileId: file.id, ...annotate } : undefined} /> : null}
       {kind === "image" ? (
         // eslint-disable-next-line @next/next/no-img-element -- signed, private storage URL
         <img src={src} alt={file.file_name} className="mx-auto max-h-[75vh] rounded-xl border border-line bg-card object-contain" />

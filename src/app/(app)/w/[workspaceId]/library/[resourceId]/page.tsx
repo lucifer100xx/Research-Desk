@@ -214,7 +214,12 @@ export default async function ResourcePage({ params, searchParams }: { params: P
             </TabsContent>
 
             <TabsContent value="document" className="pt-5">
-              <FilePanel workspaceId={workspaceId} files={files ?? []} canDelete={canEditThis} />
+              <FilePanel
+                workspaceId={workspaceId}
+                files={files ?? []}
+                canDelete={canEditThis}
+                annotate={{ userId: user.id, canAnnotate: canParticipate(role) && !archivedWs, canModerate: canManage(role) && !archivedWs }}
+              />
             </TabsContent>
 
             <TabsContent value="notes" className="pt-5">

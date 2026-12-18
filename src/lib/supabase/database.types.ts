@@ -535,6 +535,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"pdf_annotations": {
+                  Row: {
+                    "author_id": string | null,"color": string,"created_at": string,"file_id": string,"id": string,"note": string | null,"page": number,"quote": string,"rects": NonNullable<Json>,"resource_id": string,"updated_at": string,"visibility": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"color"?: string,"created_at"?: string,"file_id": string,"id"?: string,"note"?: string | null,"page": number,"quote"?: string,"rects"?: NonNullable<Json>,"resource_id": string,"updated_at"?: string,"visibility"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"color"?: string,"created_at"?: string,"file_id"?: string,"id"?: string,"note"?: string | null,"page"?: number,"quote"?: string,"rects"?: NonNullable<Json>,"resource_id"?: string,"updated_at"?: string,"visibility"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pdf_annotations_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pdf_annotations_file_id_fkey"
+      columns: ["file_id"]
+isOneToOne: false
+      referencedRelation: "resource_files"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pdf_annotations_resource_id_fkey"
+      columns: ["resource_id"]
+isOneToOne: false
+      referencedRelation: "resources"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pdf_annotations_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "ai_consent": boolean,"avatar_url": string | null,"bio": string | null,"created_at": string,"department": string | null,"email": string | null,"full_name": string,"id": string,"institution": string | null,"last_workspace_id": string | null,"locale": string,"notification_prefs": NonNullable<Json>,"onboarded_at": string | null,"research_interests": (string)[],"theme": string,"updated_at": string

@@ -17,6 +17,7 @@ export const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline px-0",
       },
       size: {
+        xs: "h-7 gap-1 px-2 text-[12px] [&_svg]:size-3",
         sm: "h-8 px-3 text-[13px]",
         md: "h-9 px-4 text-sm",
         lg: "h-11 px-5 text-[15px]",

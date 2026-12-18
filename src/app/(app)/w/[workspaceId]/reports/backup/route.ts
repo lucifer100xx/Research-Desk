@@ -9,7 +9,7 @@ type Table = keyof Database["public"]["Tables"];
 // notifications and bookmarks (personal), invitations (contain access tokens),
 // and file contents (download those from the library; the backup lists them).
 const TABLES: Table[] = [
-  "research_questions", "folders", "tags", "resources", "resource_tags", "resource_files",
+  "research_questions", "folders", "tags", "resources", "resource_tags", "resource_files", "pdf_annotations",
   "literature_columns", "literature_reviews", "research_gaps",
   "findings", "finding_sources", "finding_questions",
   "notes", "note_versions",

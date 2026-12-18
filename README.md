@@ -11,7 +11,7 @@ It's built so the evidence trail stays intact. Every finding links to the source
 | Area | What you can do |
 |---|---|
 | **Library** | 15 source types (papers, PDFs, datasets, links, video, code…). Full bibliographic metadata, folders, tags, stars, pins, bulk actions, trash with restore. DOI lookup through Crossref and OpenAlex. Duplicate detection by DOI, URL and file hash. Private file storage. |
-| **Reading** | In-app PDF reader (PDF.js) with select-to-quote into a finding. CSV, TSV, XLSX and JSON previews with column statistics. |
+| **Reading** | In-app PDF reader (PDF.js) with select-to-quote into a finding. Highlights in four colours with margin notes, shared with the team live or kept private. CSV, TSV, XLSX and JSON previews with column statistics. |
 | **Notes** | Rich-text editor (Tiptap) with autosave, conflict-safe saving, version history, private or shared visibility, comments and @mentions. |
 | **Literature review** | Review matrix, side-by-side comparison, screening with required exclusion reasons, custom columns, a research-gap tracker, CSV export. |
 | **Findings** | Claims with supporting and contradicting evidence (source, page, quote), confidence, links to research questions. Draft → Submitted → In Review → Verified / Changes requested / Rejected. |
@@ -139,7 +139,6 @@ Honest gaps, roughly in order of usefulness:
 
 - **AI assistant.** Not included. The app works fully without one, and the privacy page says research isn't sent to AI providers. If one is added, it needs explicit per-workspace consent before sending any private content, and it must never mark anything verified. The `profiles.ai_consent` column is already there for this.
 - **Simultaneous co-editing of notes.** Notes autosave and detect conflicting edits, but two people can't type in the same note live. That needs a CRDT layer such as Yjs.
-- **Saved PDF annotations.** You can select text in the PDF reader and quote it into a finding. Highlights and margin notes that stay on the page aren't built.
 - **Knowledge graph** of sources, findings and questions.
 - **Bengali translation** covers navigation and menus. Page content and messages are still English.
 - **Offline use.** The service worker only shows an offline notice. It deliberately caches no research data, since that may sit on a shared computer.
