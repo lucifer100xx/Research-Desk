@@ -44,6 +44,9 @@ export default async function ReportPreviewPage({
         </Link>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="secondary">
+            <a href={`${base}/reports/docx?${reportQuery(options)}`} download><Download /> Word</a>
+          </Button>
+          <Button asChild variant="secondary">
             <a href={`${base}/reports/markdown?${reportQuery(options)}`} download><Download /> Markdown</a>
           </Button>
           <PrintButton />

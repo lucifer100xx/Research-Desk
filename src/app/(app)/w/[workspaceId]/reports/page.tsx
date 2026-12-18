@@ -94,7 +94,7 @@ export default async function ReportsPage({ params }: { params: Promise<{ worksp
 
               <div className="flex flex-wrap items-center gap-3">
                 <Button type="submit">Preview report <ArrowRight /></Button>
-                <span className="text-[12.5px] text-muted">From the preview you can print to PDF or download Markdown.</span>
+                <span className="text-[12.5px] text-muted">From the preview you can print to PDF, or download Word or Markdown.</span>
               </div>
             </form>
           </CardBody>

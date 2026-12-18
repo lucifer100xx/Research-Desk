@@ -22,13 +22,13 @@ It's built so the evidence trail stays intact. Every finding links to the source
 | **Discussions** | Channels with realtime messages, threads, mentions, pinned messages and decisions, an Announcements channel. |
 | **Timeline** | Eight default milestones you can edit, with weights. Progress comes from milestone weights or task completion, and the page says which. |
 | **Citations** | APA, IEEE, MLA, Chicago and Harvard. Copy or download text, BibTeX or RIS. Import BibTeX/RIS. Flags sources missing the metadata a citation needs. |
-| **Reports & Export** | Report builder with a print-ready preview (save as PDF) and Markdown download. CSV exports for literature, findings, tasks and library. Full JSON backup for owners and team leaders. |
+| **Reports & Export** | Report builder with a print-ready preview (save as PDF), plus Word (.docx) and Markdown downloads. CSV exports for literature, findings, tasks and library. Full JSON backup for owners and team leaders. |
 | **Search** | Ctrl/Cmd+K across sources, notes, findings, tasks and messages, filtered by permissions in the database. |
 | **Everything else** | Notifications with per-type preferences, light and dark themes, English and Bengali navigation, two-factor sign-in (authenticator app), installable as a PWA, responsive down to phones. |
 
 ## Stack
 
-Next.js 16 (App Router, TypeScript strict), Tailwind CSS 4, Radix primitives, Lucide icons, Supabase (Postgres, Auth, private Storage, Realtime), Tiptap 3, PDF.js, Recharts, d3-force, citation-js, Zod, Vitest and Playwright. The database schema lives in version-controlled SQL migrations.
+Next.js 16 (App Router, TypeScript strict), Tailwind CSS 4, Radix primitives, Lucide icons, Supabase (Postgres, Auth, private Storage, Realtime), Tiptap 3, PDF.js, Recharts, d3-force, citation-js, docx, Zod, Vitest and Playwright. The database schema lives in version-controlled SQL migrations.
 
 ## Getting started
 
@@ -142,7 +142,6 @@ Honest gaps, roughly in order of usefulness:
 - **Simultaneous co-editing of notes.** Notes autosave and detect conflicting edits, but two people can't type in the same note live. That needs a CRDT layer such as Yjs.
 - **Bengali translation** covers navigation and menus. Page content and messages are still English.
 - **Offline use.** The service worker only shows an offline notice. It deliberately caches no research data, since that may sit on a shared computer.
-- **Word export** of reports. Print to PDF and Markdown work today.
 
 ### Before a public launch
 
