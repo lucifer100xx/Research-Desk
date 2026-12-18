@@ -35,12 +35,12 @@ export default async function WorkspaceLayout({ children, params }: { children: 
         folders={folders ?? []}
       />
       <div className="min-w-0 flex-1">
-        <div className="border-b border-line bg-sidebar px-3 py-2 lg:hidden">
+        <div className="no-print border-b border-line bg-sidebar px-3 py-2 lg:hidden">
           <WorkspaceSwitcher current={ws} workspaces={workspaces} role={role} t={t} />
         </div>
         <main id="main" className="mx-auto w-full max-w-[1280px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12">
           {workspace.archived_at ? (
-            <div role="status" className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-line bg-card-muted px-4 py-2.5 text-[13px] text-ink">
+            <div role="status" className="no-print mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-line bg-card-muted px-4 py-2.5 text-[13px] text-ink">
               <Archive className="h-4 w-4 text-muted" aria-hidden="true" />
               <span>This workspace is archived and read-only.</span>
               {role === "owner" ? <Link href={`/w/${workspaceId}/settings`} className="font-medium text-primary hover:underline">Restore it in settings</Link> : null}

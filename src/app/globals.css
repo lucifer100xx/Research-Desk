@@ -210,9 +210,42 @@
 .pdf-highlight { position: absolute; mix-blend-mode: multiply; border-radius: 2px; pointer-events: auto; cursor: pointer; }
 
 @media print {
+  /* Reports always print on the light palette, whatever theme is on screen. */
+  .dark .print-page {
+  --bg: #fbf9f5;
+  --sidebar: #f5f0e8;
+  --card: #fffcf8;
+  --chart-1: #b56a46; /* validated: chroma, lightness band, 3:1 on card */
+  --card-muted: #f8f3ec;
+  --primary: #ae7458;
+  --primary-hover: #965c43;
+  --primary-soft: #f3e4d9;
+  --heading: #593e31;
+  --text: #3d342e;
+  --muted: #8c7b70;
+  --border: #e5dcd0;
+  --border-strong: #d6c8b8;
+  --sage: #a1aa8e;
+  --sage-soft: #e8ebdd;
+  --sage-ink: #5d6849;
+  --peach: #ead7c7;
+  --peach-soft: #f6eadf;
+  --peach-ink: #9a5e3d;
+  --lavender: #dddce5;
+  --lavender-soft: #ebeaf1;
+  --lavender-ink: #5a5775;
+  --danger: #a24b3b;
+  --danger-soft: #f4e0da;
+  --ring: #ae745880;
+  --shadow: 0 1px 2px rgb(89 62 49 / 0.05), 0 2px 8px rgb(89 62 49 / 0.04);
+  color-scheme: light;
+  }
   .no-print { display: none !important; }
   body { background: white; color: black; font-size: 11pt; }
-  .print-page { box-shadow: none !important; border: 0 !important; }
+  .print-page { box-shadow: none !important; border: 0 !important; background: white !important; max-width: none !important; padding: 0 !important; }
+  html, body, body > div, main { background: white !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  @page { margin: 18mm 16mm; }
 }
 
 @media (prefers-reduced-motion: reduce) {
