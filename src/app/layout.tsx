@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Lora, Noto_Sans_Bengali } from "next/font/google";
+import { ServiceWorker } from "@/components/shell/service-worker";
 import { Toaster } from "sonner";
 import { getLocale } from "@/server/session";
 import "./globals.css";
@@ -37,6 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         {children}
+        <ServiceWorker />
         <Toaster
           position="bottom-right"
           toastOptions={{
