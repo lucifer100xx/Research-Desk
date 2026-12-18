@@ -1,6 +1,6 @@
 import {
   BarChart3, BookOpenText, CalendarRange, Database, FileText, Home, Library, ListChecks, MessagesSquare,
-  NotebookPen, Quote, Settings, Users, Lightbulb,
+  NotebookPen, Quote, Settings, Users, Lightbulb, Waypoints,
 } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n";
 
@@ -12,6 +12,7 @@ export function workspaceNav(base: string, t: Dictionary) {
     { href: `${base}/notes`, label: t.researchNotes, icon: NotebookPen },
     { href: `${base}/literature`, label: t.literatureReview, icon: BookOpenText },
     { href: `${base}/findings`, label: t.findings, icon: Lightbulb },
+    { href: `${base}/graph`, label: t.knowledgeGraph, icon: Waypoints },
     { href: `${base}/datasets`, label: t.datasets, icon: Database },
     { href: `${base}/citations`, label: t.citations, icon: Quote },
     { href: `${base}/team`, label: t.teamMembers, icon: Users },

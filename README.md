@@ -15,6 +15,7 @@ It's built so the evidence trail stays intact. Every finding links to the source
 | **Notes** | Rich-text editor (Tiptap) with autosave, conflict-safe saving, version history, private or shared visibility, comments and @mentions. |
 | **Literature review** | Review matrix, side-by-side comparison, screening with required exclusion reasons, custom columns, a research-gap tracker, CSV export. |
 | **Findings** | Claims with supporting and contradicting evidence (source, page, quote), confidence, links to research questions. Draft → Submitted → In Review → Verified / Changes requested / Rejected. |
+| **Knowledge Graph** | Questions, sources, findings, notes, tasks and gaps drawn as a map of the links your team actually made (nothing inferred). Filter by type, focus on one item's neighbourhood, search, pan and zoom, and a table view of every link. Respects private notes. |
 | **Review** | Sources, findings, literature entries and tasks go through the same review functions. Change requests and rejections need a reason. Self-review is off unless the owner allows it. Supervisors get a cross-workspace review queue. |
 | **Tasks** | Kanban with drag and drop (plus keyboard and menu alternatives), list and calendar views, subtasks, checklists, assignees, linked sources, approval before completion. |
 | **Team** | Invite by email or expiring link. Five roles, ownership transfer, member pages with contribution summaries. |
@@ -27,7 +28,7 @@ It's built so the evidence trail stays intact. Every finding links to the source
 
 ## Stack
 
-Next.js 16 (App Router, TypeScript strict), Tailwind CSS 4, Radix primitives, Lucide icons, Supabase (Postgres, Auth, private Storage, Realtime), Tiptap 3, PDF.js, Recharts, citation-js, Zod, Vitest and Playwright. The database schema lives in version-controlled SQL migrations.
+Next.js 16 (App Router, TypeScript strict), Tailwind CSS 4, Radix primitives, Lucide icons, Supabase (Postgres, Auth, private Storage, Realtime), Tiptap 3, PDF.js, Recharts, d3-force, citation-js, Zod, Vitest and Playwright. The database schema lives in version-controlled SQL migrations.
 
 ## Getting started
 
@@ -139,7 +140,6 @@ Honest gaps, roughly in order of usefulness:
 
 - **AI assistant.** Not included. The app works fully without one, and the privacy page says research isn't sent to AI providers. If one is added, it needs explicit per-workspace consent before sending any private content, and it must never mark anything verified. The `profiles.ai_consent` column is already there for this.
 - **Simultaneous co-editing of notes.** Notes autosave and detect conflicting edits, but two people can't type in the same note live. That needs a CRDT layer such as Yjs.
-- **Knowledge graph** of sources, findings and questions.
 - **Bengali translation** covers navigation and menus. Page content and messages are still English.
 - **Offline use.** The service worker only shows an offline notice. It deliberately caches no research data, since that may sit on a shared computer.
 - **Word export** of reports. Print to PDF and Markdown work today.

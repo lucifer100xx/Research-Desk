@@ -57,7 +57,7 @@ export default async function WorkspaceSettingsPage({ params }: { params: Promis
           </CardBody>
         </Card>
 
-        <Card>
+        <Card id="questions" className="scroll-mt-20">
           <CardHeader title="Research questions" description="Findings, tasks and literature can be tied back to these." />
           <CardBody>
             <ResearchQuestions
