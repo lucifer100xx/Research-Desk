@@ -26,7 +26,7 @@ export default function PrivacyPage() {
       </p>
       <h2>Your choices</h2>
       <ul>
-        <li>Export your data at any time from workspace settings.</li>
+        <li>Export workspace data at any time from Reports &amp; Export: every member can download spreadsheets and reference files, and owners and team leaders can download a full backup.</li>
         <li>Delete your account from your account settings. Workspaces you own must be transferred or deleted first.</li>
       </ul>
     </Prose>
