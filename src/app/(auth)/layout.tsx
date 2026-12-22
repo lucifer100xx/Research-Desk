@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { NotebookIllustration } from "@/components/illustrations";
 import { LanguageSwitcher } from "@/components/shell/language-switcher";
-import { ZeroConflictProductLink } from "@/components/shell/zero-conflict";
+import { ExploreMoreProductsLink, ZeroConflictProductLink } from "@/components/shell/zero-conflict";
 import { getDict } from "@/server/session";
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -16,8 +16,10 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <div className="flex flex-1 items-center">
           <div className="w-full max-w-sm py-10">{children}</div>
         </div>
-        <p className="pt-4 text-[12.5px] text-muted">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-4 text-[12.5px] text-muted">
           <ZeroConflictProductLink />
+          <span aria-hidden="true">·</span>
+          <ExploreMoreProductsLink className="font-medium" />
         </p>
       </div>
       <aside className="relative hidden flex-col justify-center overflow-hidden border-l border-line bg-sidebar px-12 md:flex">

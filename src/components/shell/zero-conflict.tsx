@@ -28,6 +28,19 @@ export function ZeroConflictProductLink({ className = "" }: { className?: string
   );
 }
 
+export function ExploreMoreProductsLink({ className = "" }: { className?: string }) {
+  return (
+    <a
+      href="https://zerostudio.tech"
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`font-semibold text-heading hover:underline ${className}`}
+    >
+      Explore our more products
+    </a>
+  );
+}
+
 export function ZeroConflictFooter() {
   return (
     <div className="border-t border-line">
@@ -44,6 +57,7 @@ export function ZeroConflictFooter() {
               {p.name}
             </a>
           ))}
+          <ExploreMoreProductsLink />
         </nav>
       </div>
     </div>
