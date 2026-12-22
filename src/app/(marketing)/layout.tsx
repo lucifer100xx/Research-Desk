@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { ZeroConflictFooter } from "@/components/shell/zero-conflict";
 import { getUser } from "@/server/session";
 
 export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
@@ -61,7 +62,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
             </ul>
           </div>
         </div>
-        <div className="border-t border-line py-5 text-center text-[12.5px] text-muted">© {new Date().getFullYear()} ResearchDesk</div>
+        <ZeroConflictFooter />
       </footer>
     </div>
   );
