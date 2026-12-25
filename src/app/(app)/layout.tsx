@@ -1,19 +1,21 @@
 import { redirect } from "next/navigation";
+import dynamic from "next/dynamic";
 import { createClient } from "@/lib/supabase/server";
 import { getDict, listMyWorkspaces, requireProfile } from "@/server/session";
 import { TopNav } from "@/components/shell/top-nav";
-import { CommandPalette } from "@/components/shell/command-palette";
+
+// cmdk + radix dialog only load when the palette is first needed, not on every page.
+const CommandPalette = dynamic(() => import("@/components/shell/command-palette").then((m) => m.CommandPalette));
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireProfile();
-  const [t, workspaces] = await Promise.all([getDict(), listMyWorkspaces()]);
-  if (!profile.onboarded_at && workspaces.length === 0) redirect("/onboarding");
-
   const supabase = await createClient();
-  const { count } = await supabase
-    .from("notifications")
-    .select("id", { count: "exact", head: true })
-    .is("read_at", null);
+  const [t, workspaces, { count }] = await Promise.all([
+    getDict(),
+    listMyWorkspaces(),
+    supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null),
+  ]);
+  if (!profile.onboarded_at && workspaces.length === 0) redirect("/onboarding");
 
   const fallback = workspaces.find((w) => w.id === profile.last_workspace_id)?.id ?? workspaces[0]?.id ?? null;
   return (

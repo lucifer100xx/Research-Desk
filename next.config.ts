@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
     },
   },
   experimental: {
+    // Reuse visited pages for 30s so repeat clicks / back-navigation are instant
+    // instead of re-running every Supabase query (default dynamic is 0s).
+    staleTimes: { dynamic: 30, static: 180 },
     serverActions: {
       // File uploads go straight to Supabase Storage from the browser; actions only carry metadata.
       bodySizeLimit: "2mb",

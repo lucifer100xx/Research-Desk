@@ -58,9 +58,13 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
   const otherProjects = workspaces.filter((w) => !w.archived_at).slice(0, 6);
   const projectIds = otherProjects.map((w) => w.id);
   const sb = await createClient();
-  const [membersRes, resCountRes, progressList] = await Promise.all([
+  const [membersRes, resourceCounts, progressList] = await Promise.all([
     sb.from("workspace_members").select("workspace_id, user_id, profile:profiles!workspace_members_user_id_fkey(full_name)").in("workspace_id", projectIds),
-    sb.from("resources").select("workspace_id").in("workspace_id", projectIds).is("deleted_at", null),
+    // Head counts only — previously every resource row was fetched just to count in JS.
+    Promise.all(projectIds.map(async (id) => {
+      const { count } = await sb.from("resources").select("id", { count: "exact", head: true }).eq("workspace_id", id).is("deleted_at", null);
+      return count ?? 0;
+    })),
     Promise.all(projectIds.map((id) => getProgress(id))),
   ]);
 
@@ -152,7 +156,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ works
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {otherProjects.map((w, i) => {
                 const mem = (membersRes.data ?? []).filter((m) => m.workspace_id === w.id);
-                const count = (resCountRes.data ?? []).filter((r) => r.workspace_id === w.id).length;
+                const count = resourceCounts[i] ?? 0;
                 const p = progressList[i];
                 return (
                   <Link key={w.id} href={`/w/${w.id}`} className={cn("group rounded-[var(--radius-card)] border bg-card p-4 shadow-soft transition-colors hover:border-line-strong", w.id === workspaceId ? "border-primary/50" : "border-line")}>
