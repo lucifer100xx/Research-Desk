@@ -267,6 +267,12 @@ export const bn: Dictionary = {
     createAccount: "অ্যাকাউন্ট তৈরি করুন",
     linkError: "লিংকটি সঠিক নয় বা মেয়াদ শেষ হয়ে গেছে। নতুন একটি চেয়ে নিন।",
     oauthError: "Google দিয়ে সাইন ইন সম্পন্ন হয়নি। আবার চেষ্টা করুন।",
+    otpSignIn: "ইমেইল কোড দিয়ে সাইন ইন",
+    passwordSignIn: "পাসওয়ার্ড দিয়ে সাইন ইন",
+    sendCode: "কোড পাঠান",
+    code: "৬-সংখ্যার কোড",
+    verifyCode: "যাচাই করে সাইন ইন",
+    useDifferentEmail: "অন্য ইমেইল ব্যবহার করুন",
   },
 
   // Bengali puts the verb after the object, so the feed renders actor, object, verb.

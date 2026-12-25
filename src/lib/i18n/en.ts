@@ -272,6 +272,12 @@ export const en = {
     createAccount: "Create an account",
     linkError: "That link is invalid or has expired. Request a new one.",
     oauthError: "Google sign-in didn't complete. Try again.",
+    otpSignIn: "Sign in with email code",
+    passwordSignIn: "Sign in with password",
+    sendCode: "Email me a code",
+    code: "6-digit code",
+    verifyCode: "Verify and sign in",
+    useDifferentEmail: "Use a different email",
   },
 
   activity: {

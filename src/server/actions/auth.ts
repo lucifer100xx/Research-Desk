@@ -8,7 +8,9 @@ import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
 import { siteUrl } from "@/lib/utils";
 
-export type AuthState = { error?: string; message?: string; fieldErrors?: Record<string, string[] | undefined> } | undefined;
+export type AuthState =
+  | { error?: string; message?: string; fieldErrors?: Record<string, string[] | undefined>; otpEmail?: string }
+  | undefined;
 
 const email = z.email("Enter a valid email address").transform((v) => v.trim().toLowerCase());
 const password = z.string().min(8, "Use at least 8 characters").max(72, "Use 72 characters or fewer");
@@ -35,6 +37,43 @@ export async function signInAction(_: AuthState, form: FormData): Promise<AuthSt
     return { error: "That email and password don't match an account." };
   }
   // Second factor required?
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const next = safeNext(String(form.get("next") ?? ""));
+  if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+    redirect(`/sign-in/mfa?next=${encodeURIComponent(next)}`);
+  }
+  redirect(next);
+}
+
+/** Email a 6-digit one-time code for passwordless sign-in. */
+export async function requestOtpAction(_: AuthState, form: FormData): Promise<AuthState> {
+  const parsed = z.object({ email }).safeParse({ email: form.get("email") });
+  if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithOtp({
+    email: parsed.data.email,
+    options: { shouldCreateUser: false },
+  });
+  if (error) {
+    if (error.code === "over_email_send_rate_limit" || error.status === 429) {
+      return { error: "Too many codes requested. Wait a minute and try again." };
+    }
+    // Same response whether or not the account exists, so emails can't be probed.
+    return { otpEmail: parsed.data.email, message: "If that account exists, a 6-digit code is on its way." };
+  }
+  return { otpEmail: parsed.data.email, message: "We emailed you a 6-digit code. It expires in 10 minutes." };
+}
+
+export async function verifyOtpAction(_: AuthState, form: FormData): Promise<AuthState> {
+  const parsed = z
+    .object({ email, code: z.string().transform((v) => v.replace(/\s/g, "")).pipe(z.string().regex(/^\d{6}$/, "Enter the 6-digit code")) })
+    .safeParse({ email: form.get("email"), code: form.get("code") });
+  if (!parsed.success) {
+    return { otpEmail: String(form.get("email") ?? ""), fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ email: parsed.data.email, token: parsed.data.code, type: "email" });
+  if (error) return { otpEmail: parsed.data.email, error: "That code didn't work. Check it or request a new one." };
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   const next = safeNext(String(form.get("next") ?? ""));
   if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
