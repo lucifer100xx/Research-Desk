@@ -32,7 +32,7 @@ export async function signInAction(_: AuthState, form: FormData): Promise<AuthSt
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
     if (error.code === "email_not_confirmed") {
-      return { error: "Confirm your email first. We sent a link when you signed up." };
+      return { otpEmail: parsed.data.email, error: "Verify your email first with the 6-digit code we sent when you signed up." };
     }
     return { error: "That email and password don't match an account." };
   }
@@ -45,41 +45,34 @@ export async function signInAction(_: AuthState, form: FormData): Promise<AuthSt
   redirect(next);
 }
 
-/** Email a 6-digit one-time code for passwordless sign-in. */
-export async function requestOtpAction(_: AuthState, form: FormData): Promise<AuthState> {
-  const parsed = z.object({ email }).safeParse({ email: form.get("email") });
-  if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithOtp({
-    email: parsed.data.email,
-    options: { shouldCreateUser: false },
-  });
-  if (error) {
-    if (error.code === "over_email_send_rate_limit" || error.status === 429) {
-      return { error: "Too many codes requested. Wait a minute and try again." };
-    }
-    // Same response whether or not the account exists, so emails can't be probed.
-    return { otpEmail: parsed.data.email, message: "If that account exists, a 6-digit code is on its way." };
-  }
-  return { otpEmail: parsed.data.email, message: "We emailed you a 6-digit code. It expires in 10 minutes." };
-}
+const codeSchema = z.object({
+  email,
+  code: z.string().transform((v) => v.replace(/\s/g, "")).pipe(z.string().regex(/^\d{6}$/, "Enter the 6-digit code")),
+});
 
-export async function verifyOtpAction(_: AuthState, form: FormData): Promise<AuthState> {
-  const parsed = z
-    .object({ email, code: z.string().transform((v) => v.replace(/\s/g, "")).pipe(z.string().regex(/^\d{6}$/, "Enter the 6-digit code")) })
-    .safeParse({ email: form.get("email"), code: form.get("code") });
+async function verifyCode(form: FormData, type: "signup" | "recovery"): Promise<{ email: string } | AuthState> {
+  const parsed = codeSchema.safeParse({ email: form.get("email"), code: form.get("code") });
   if (!parsed.success) {
     return { otpEmail: String(form.get("email") ?? ""), fieldErrors: z.flattenError(parsed.error).fieldErrors };
   }
   const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({ email: parsed.data.email, token: parsed.data.code, type: "email" });
+  const { error } = await supabase.auth.verifyOtp({ email: parsed.data.email, token: parsed.data.code, type });
   if (error) return { otpEmail: parsed.data.email, error: "That code didn't work. Check it or request a new one." };
-  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  const next = safeNext(String(form.get("next") ?? ""));
-  if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
-    redirect(`/sign-in/mfa?next=${encodeURIComponent(next)}`);
-  }
-  redirect(next);
+  return { email: parsed.data.email };
+}
+
+/** One-time email verification right after sign-up (password already set). */
+export async function verifySignupOtpAction(_: AuthState, form: FormData): Promise<AuthState> {
+  const result = await verifyCode(form, "signup");
+  if (!result || !("email" in result)) return result;
+  redirect("/onboarding");
+}
+
+/** Forgot-password: verify the emailed code, then choose a new password. */
+export async function verifyRecoveryOtpAction(_: AuthState, form: FormData): Promise<AuthState> {
+  const result = await verifyCode(form, "recovery");
+  if (!result || !("email" in result)) return result;
+  redirect("/reset-password");
 }
 
 export async function signUpAction(_: AuthState, form: FormData): Promise<AuthState> {
@@ -91,10 +84,7 @@ export async function signUpAction(_: AuthState, form: FormData): Promise<AuthSt
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: {
-      data: { full_name: parsed.data.fullName },
-      emailRedirectTo: `${await origin()}/auth/callback?next=/onboarding`,
-    },
+    options: { data: { full_name: parsed.data.fullName } },
   });
   if (error) {
     if (error.code === "weak_password") return { fieldErrors: { password: [error.message] } };
@@ -102,18 +92,25 @@ export async function signUpAction(_: AuthState, form: FormData): Promise<AuthSt
     return { error: error.message };
   }
   if (data.session) redirect("/onboarding");
-  redirect(`/check-email?email=${encodeURIComponent(parsed.data.email)}`);
+  return {
+    otpEmail: parsed.data.email,
+    message: "We emailed you a 6-digit verification code. Enter it to finish creating your account.",
+  };
 }
 
 export async function forgotPasswordAction(_: AuthState, form: FormData): Promise<AuthState> {
   const parsed = z.object({ email }).safeParse({ email: form.get("email") });
   if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
   const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${await origin()}/auth/callback?next=/reset-password`,
-  });
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email);
+  if (error && (error.code === "over_email_send_rate_limit" || error.status === 429)) {
+    return { otpEmail: parsed.data.email, error: "Too many codes requested. Wait a minute and try again." };
+  }
   // Same response whether or not the account exists.
-  return { message: "If an account exists for that email, a reset link is on its way." };
+  return {
+    otpEmail: parsed.data.email,
+    message: "If an account exists for that email, a 6-digit code is on its way. It expires in 10 minutes.",
+  };
 }
 
 export async function resetPasswordAction(_: AuthState, form: FormData): Promise<AuthState> {
@@ -124,7 +121,7 @@ export async function resetPasswordAction(_: AuthState, form: FormData): Promise
   if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
-  if (!data.user) return { error: "Your reset link has expired. Request a new one." };
+  if (!data.user) return { error: "Your code session has expired. Request a new code from Forgot password." };
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return { error: error.message };
   redirect("/dashboard?password=updated");
@@ -134,12 +131,8 @@ export async function resendConfirmationAction(_: AuthState, form: FormData): Pr
   const parsed = z.object({ email }).safeParse({ email: form.get("email") });
   if (!parsed.success) return { error: "Enter a valid email address." };
   const supabase = await createClient();
-  await supabase.auth.resend({
-    type: "signup",
-    email: parsed.data.email,
-    options: { emailRedirectTo: `${await origin()}/auth/callback?next=/onboarding` },
-  });
-  return { message: "If that account is waiting for confirmation, we've sent a new link." };
+  await supabase.auth.resend({ type: "signup", email: parsed.data.email });
+  return { otpEmail: parsed.data.email, message: "If that account is waiting for verification, we've sent a new 6-digit code." };
 }
 
 export async function signInWithGoogleAction(form: FormData) {

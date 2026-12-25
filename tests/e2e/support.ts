@@ -31,15 +31,15 @@ export async function signIn(page: Page, email: string) {
   await page.waitForURL(/\/(w|workspaces|dashboard)/);
 }
 
-/** Waits for the confirmation email in Mailpit and returns its link. */
-export async function confirmationLink(email: string) {
+/** Waits for the confirmation email in Mailpit and returns its 6-digit code. */
+export async function confirmationCode(email: string) {
   for (let i = 0; i < 40; i++) {
     const list = (await (await fetch(`${MAILPIT}/api/v1/messages?limit=50`)).json()) as { messages?: { ID: string; To: { Address: string }[] }[] };
     const hit = list.messages?.find((m) => m.To.some((t) => t.Address === email));
     if (hit) {
-      const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${hit.ID}`)).json()) as { HTML: string };
-      const m = /href="([^"]*auth\/confirm[^"]*)"/.exec(msg.HTML);
-      if (m) return m[1].replace(/&amp;/g, "&");
+      const msg = (await (await fetch(`${MAILPIT}/api/v1/message/${hit.ID}`)).json()) as { HTML: string; Text: string };
+      const m = /\b(\d{6})\b/.exec(msg.Text || msg.HTML.replace(/<[^>]+>/g, " "));
+      if (m) return m[1];
     }
     await new Promise((r) => setTimeout(r, 500));
   }

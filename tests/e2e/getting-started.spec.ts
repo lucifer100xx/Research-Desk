@@ -1,6 +1,6 @@
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { PASSWORD, confirmationLink, uniqueEmail, watchErrors } from "./support";
+import { PASSWORD, confirmationCode, uniqueEmail, watchErrors } from "./support";
 
 const fixture = (name: string) => path.join(__dirname, "fixtures", name);
 
@@ -19,8 +19,9 @@ test("a new researcher signs up, sets up a workspace and collects sources", asyn
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password").fill(PASSWORD);
     await page.getByRole("button", { name: "Create account" }).click();
-    await page.waitForURL(/check-email/);
-    await page.goto(await confirmationLink(email));
+    await expect(page.getByRole("heading", { name: /Verify your email/ })).toBeVisible();
+    await page.getByLabel(/6-digit code/).fill(await confirmationCode(email));
+    await page.getByRole("button", { name: /^Verify$/ }).click();
     await page.waitForURL(/onboarding/);
   });
 
