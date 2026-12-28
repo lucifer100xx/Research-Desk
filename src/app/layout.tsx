@@ -46,6 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             className: "!bg-card !text-ink !border-line !font-sans !rounded-xl",
           }}
         />
+        <script defer src="https://stats.zerostudio.tech/tracker.js" data-site="researchdesk" />
       </body>
     </html>
   );
